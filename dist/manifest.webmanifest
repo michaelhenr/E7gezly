@@ -1,0 +1,16 @@
+{
+  "name": "احجزلي · E7gezly",
+  "short_name": "احجزلي",
+  "description": "Someone already going there holds your place: parking, table, hospital queue, store line, government office.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#140b09",
+  "theme_color": "#140b09",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

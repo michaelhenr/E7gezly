@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>E7gezly</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#140b09">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="E7gezly (احجزلي) is a place-holding app: a requester asks someone to go early and hold a parking spot, restaurant table, hospital registration or shop queue, and a Hagez accepts, holds the place and hands it over. Bold red and yellow mobile app in English and Arabic with queue tickets, a month, week and agenda calendar with Google Calendar export, a Cairo map with Default, Satellite and Terrain views and demand signs per district, recurring bookings, handover PIN, wallet and ratings, switchable between requester and Hagez roles.">
 <style>/* required styles */
 
@@ -818,6 +822,13 @@ body.onmap main{padding-bottom:0}
 .vf{color:#5ee0a0}
 .surge{color:var(--yel)}
 .chip.pick{border-color:var(--yel);color:var(--yel)}
+.route{border:2px solid var(--yel);background:linear-gradient(160deg,#2a1a10,#1d1210)}
+.lbl{display:block;font-weight:700;margin:12px 0 6px;font-size:14px}
+.onway{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.owr{margin-top:10px}.btn.sm{font-size:14px!important;padding:8px 12px!important;min-height:40px!important}
+.btn.g{background:#14935a;color:#fff;box-shadow:0 5px 0 #0c6a40}
+.gc.wa{background:#1fa855;color:#fff}
+input[type=range]{padding:0;min-height:36px;accent-color:var(--yel);border:0;background:none}
 #mlivebar{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:#140b09e6;color:#fff;font:700 12.5px Rubik;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px #0005}
 #mlivebar:empty{display:none}#mlivebar .dot{width:9px;height:9px;border-radius:50%;background:#9a8a84}#mlivebar .dot.on{background:#3ddc84;box-shadow:0 0 0 4px #3ddc8444}
 .hs.lv0{scale:.62}.hs.est{opacity:.55;filter:saturate(.6)}.hs.est i{background:#5a4a46}
@@ -1250,7 +1261,8 @@ window.E7Map = (function () {
   function hide() { stopWalk(); closeSheet(); }
   function hotspots() { const any = D.hotspots.some(h => liveTotal(h)); return D.hotspots.slice().sort((a, b) => any ? liveTotal(b) - liveTotal(a) : total(b) - total(a)); }
   function focus(h) { openSheet(h); }
-  return { init, show, hide, refresh, hotspots, total, top, focus, liveTotal, state: st };
+  function dist(a, b) { const R = 6371, r = x => x * Math.PI / 180, dl = r(b[0] - a[0]), dn = r(b[1] - a[1]); const q = Math.sin(dl / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(q)); }
+  return { init, show, hide, refresh, hotspots, total, top, focus, liveTotal, dist, state: st };
 })();
 
 </script>
@@ -1302,6 +1314,11 @@ share:['Share on WhatsApp','شارك على واتساب'],shareTxt:['My E7gezly
 typical:['Usually busiest for','الأكثر طلباً عادةً'],live7:['live requests, 7 days','طلب حقيقي في 7 أيام'],live7type:['live requests here, 7 days','طلب حقيقي هنا في 7 أيام'],local7:['requests on this device','طلب على الجهاز ده'],
 liveNote:['Live counts from every E7gezly user in the last 7 days.','أرقام حقيقية من كل مستخدمي احجزلي في آخر 7 أيام.'],localNote:["Live counts can't load here, so these are this device's requests.",'الأرقام الحية مش بتفتح هنا، فدي طلبات الجهاز ده.'],
 liveBar:['Live: {n} requests in 7 days · {t}','مباشر: {n} طلب في 7 أيام · {t}'],localBar:['This device: {n} requests','الجهاز ده: {n} طلب'],
+friend:['Friend','صاحبك'],freeFriend:['free, a favour','ببلاش، جدعنة'],askFriend:['Ask my friends first (WhatsApp)','اسأل صحابي الأول (واتساب)'],askTxt:['Is anyone going to {p} early on {d}? Hold me a place from {f} until I arrive at {a}. I pay {n} EGP through E7gezly: {u}','حد فيكم رايح {p} بدري يوم {d}؟ احجزلي مكان من {f} لحد ما أوصل {a}. هدفعلك {n} ج عن طريق احجزلي: {u}'],
+pitchH:['Coming early anyway? Get paid for it.','جاي بدري كده كده؟ اكسب منها.'],pitchT:["You don't need to be a driver or a worker. You're already going there: hold a spot for someone for a few minutes and get paid when they arrive.",'مش لازم تبقى سواق ولا شغلانتك كده. انت رايح المكان كده كده: احجز مكان لحد كام دقيقة وخد فلوسك أول ما يوصل.'],
+route:['My route today','طريقي النهارده'],goingTo:["I'm going to",'أنا رايح'],arriveAround:['Arriving around','هوصل حوالي'],saveRoute:['Show requests on my way','وريني الطلبات اللي في طريقي'],onWay:['On your way: {n} requests near {p} around {t}','في طريقك: {n} طلبات جنب {p} حوالي الساعة {t}'],noneWay:['No requests on your way yet. We will tell you when one comes.','مفيش طلبات في طريقك لسه. هنبلغك أول ما يجي طلب.'],hereNow:["I'm here now",'أنا هنا دلوقتي'],hereOn:["You're visible to requesters near {p}",'انت ظاهر لأصحاب الطلبات جنب {p}'],hereOff:['Tap when you arrive early: requests near you show first','دوس أول ما توصل بدري: الطلبات اللي جنبك هتظهر الأول'],
+calcH:['How much could you earn?','ممكن تكسب كام؟'],calcDays:['Days a week you arrive early','أيام في الأسبوع بتوصل بدري'],calcMin:['Minutes early each time','دقايق بدري كل مرة'],calcRes:['about {n} EGP a month, for time you spend waiting anyway','حوالي {n} ج في الشهر، من وقت انت كده كده مستني فيه'],calcNote:['Estimate at parking rates, after fees.','تقدير بأسعار الركن، بعد الرسوم.'],
+install:['Install the app','نزّل التطبيق'],installed:['Added to your home screen','اتضاف على الشاشة الرئيسية'],installHint:['On iPhone: Share, then Add to Home Screen.','على الآيفون: مشاركة، وبعدين إضافة إلى الشاشة الرئيسية.'],
 dl:[['Sa','Su','Mo','Tu','We','Th','Fr'],['سبت','حد','اتنين','تلات','أربع','خميس','جمعة']]
 };
 const TYPES={parking:{i:'P',rate:40,c:'var(--cP)'},table:{i:'T',rate:60,c:'var(--cT)'},hospital:{i:'+',rate:80,c:'var(--cH)'},line:{i:'L',rate:70,c:'var(--cL)'},gov:{i:'G',rate:60,c:'var(--cG)'}};
@@ -1319,9 +1336,9 @@ const nextDow=w=>{const d=new Date(today);d.setDate(d.getDate()+((w-d.getDay()+7
 const tadd=(t,m)=>{let[x,y]=t.split(':').map(Number);x=x*60+y+m;x=Math.min(x,23*60+59);return pad(Math.floor(x/60))+':'+pad(x%60)};
 const mins=t=>{const[x,y]=t.split(':').map(Number);return x*60+y};
 const hours=(a,b)=>Math.max(1,Math.ceil((mins(b)-mins(a))/60));
-const bill=d=>{const raw=TYPES[d.type].rate*hours(d.from,d.arrive),sp=surgeP(d),surge=Math.round(raw*sp/100),base=raw+surge,fee=Math.max(5,Math.round(base*.1));return{raw,surge,sp,base,fee,total:base+fee}};
+const bill=d=>{if(d.pay==='Friend')return{raw:0,surge:0,sp:0,base:0,fee:0,total:0};const raw=TYPES[d.type].rate*hours(d.from,d.arrive),sp=surgeP(d),surge=Math.round(raw*sp/100),base=raw+surge,fee=Math.max(5,Math.round(base*.1));return{raw,surge,sp,base,fee,total:base+fee}};
 
-function mk(id,type,place,day,from,arrive,pay,hz,st,extra){const b=bill(Object.assign({type,from,arrive,place},extra||{}));const h=hz?HAGEZ.find(x=>x.n===hz):null;return Object.assign({id,type,place,day,from,arrive,pay,price:b.total,base:b.base,fee:b.fee,hagez:h?h.n:null,rate:h?h.r:null,st,remind:30,log:[],pin:pinGen()},extra||{})}
+function mk(id,type,place,day,from,arrive,pay,hz,st,extra){const b=bill(Object.assign({type,from,arrive,place,pay},extra||{}));const h=hz?HAGEZ.find(x=>x.n===hz):null;return Object.assign({id,type,place,day,from,arrive,pay,price:b.total,base:b.base,fee:b.fee,hagez:h?h.n:null,rate:h?h.r:null,st,remind:30,log:[],pin:pinGen()},extra||{})}
 function seed(){const sun=nextDow(0),fri=nextDow(5),mon=nextDow(1);const holds=[];
  let k=TK;const series=[];for(let i=0;series.length<5&&i<10;i++){const g=new Date(k+'T12:00').getDay();if(g!==5&&g!==6)series.push(k);k=addD(k,1)}
  series.forEach((d,i)=>holds.push(mk(60+i,'parking','Office parking, Smart Village',d,'08:30','10:00','Cash','Omar',1,{hs:'smart',series:'s1',log:[{t:'21:40',en:'Omar booked for the whole series',ar:'عمر اتحجز للسلسلة كلها'}]})));
@@ -1350,6 +1367,7 @@ const AR=()=>S.lang==='ar';
 const t=(k,p)=>{let s=(L[k]||[k,k])[AR()?1:0];if(p)for(const x in p)s=s.split('{'+x+'}').join(p[x]);return s};
 const loc=()=>AR()?'ar-EG-u-nu-latn':'en-GB';
 const tn=k=>t(k);
+const payName=p=>t(p==='Visa'?'visa':p==='Friend'?'friend':'cash');
 const freshDraft=()=>({step:1,type:'parking',place:'',day:TOM,from:'10:00',arrive:'11:00',pay:'Cash',rep:'once',count:4,remind:30,hs:null});
 let draft=freshDraft();
 const dayLabel=k=>k===TK?t('today'):k===TOM?t('tomorrow'):new Date(k+'T12:00').toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});
@@ -1388,7 +1406,7 @@ function renderHead(){document.documentElement.lang=S.lang;document.documentElem
 /* requester */
 function holdCard(h){const acts=[];
  if(h.st===2){acts.push(`<button class="btn y" data-act="arrive" data-id="${h.id}">${t('arrived')}</button>`);acts.push(`<button class="btn gh" data-act="late" data-id="${h.id}">${t('late')}</button>`)}
- if(h.st===3)acts.push(`<button class="btn y" data-act="pay" data-id="${h.id}">${t('payX',{p:h.price,m:t(h.pay==='Visa'?'visa':'cash')})}</button>`);
+ if(h.st===3)acts.push(`<button class="btn y" data-act="pay" data-id="${h.id}">${t('payX',{p:h.price,m:payName(h.pay)})}</button>`);
  if(h.st<2)acts.push(`<button class="btn w" data-act="cancel" data-id="${h.id}">${t('cancel')}</button>`);
  if(h.st<4)acts.push(gcBtn(h));
  if(h.st<4){const hh=hsFind(h);const q=encodeURIComponent(h.place+', Cairo');acts.push(`<a class="gc" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">${t('nav')}</a>`);acts.push(`<a class="gc" href="https://wa.me/?text=${encodeURIComponent(t('shareTxt',{p:h.place,d:dayLabel(h.day),t:h.from,h:h.hagez||'-'}))}" target="_blank" rel="noopener">${t('share')}</a>`)}
@@ -1417,14 +1435,24 @@ function vReq(){const d=draft;const s=d.step;const b=bill(d);
  const n=d.rep==='once'?1:d.count;
  return head+`<div class="card"><div class="row">${icon(d.type)}<div class="grow"><strong>${esc(d.place||tn(d.type))}</strong><div class="mut">${tn(d.type)} · ${dayLabel(d.day)} · ${d.from} → ${d.arrive} (${hours(d.from,d.arrive)} h)${n>1?` · ${t(d.rep)}`:''}</div></div></div>
  <div class="bill"><span>${t('sub')}</span><span>${b.raw} ${t('egp')}</span>${b.sp?`<span class="surge">${t('surge',{p:b.sp})}</span><span class="surge">+${b.surge} ${t('egp')}</span>`:''}<span>${t('fee')}</span><span>${b.fee} ${t('egp')}</span><span class="tot">${t('total')}${n>1?` <span class="mut">(${t('each',{n})})</span>`:''}</span><b class="tot">${b.total} ${t('egp')}</b></div></div>
- <div class="sheet"><label>${t('payBy')}</label><div class="opts"><button class="opt ${d.pay==='Cash'?'on':''}" data-pay="Cash"><strong>${t('cash')}</strong><span class="mut">${t('onHand')}</span></button><button class="opt ${d.pay==='Visa'?'on':''}" data-pay="Visa"><strong>${t('visa')}</strong><span class="mut">${t('fromWal')}</span></button></div></div>
+ <div class="sheet"><label>${t('payBy')}</label><div class="opts"><button class="opt ${d.pay==='Cash'?'on':''}" data-pay="Cash"><strong>${t('cash')}</strong><span class="mut">${t('onHand')}</span></button><button class="opt ${d.pay==='Visa'?'on':''}" data-pay="Visa"><strong>${t('visa')}</strong><span class="mut">${t('fromWal')}</span></button><button class="opt ${d.pay==='Friend'?'on':''}" data-pay="Friend"><strong>${t('friend')}</strong><span class="mut">${t('freeFriend')}</span></button></div></div>
+ <div class="acts"><a class="gc wa" href="https://wa.me/?text=${encodeURIComponent(t('askTxt',{p:d.place||tn(d.type),d:dayLabel(d.day),f:d.from,a:d.arrive,n:b.base,u:'https://michaelhenr.github.io/E7gezly/'}))}" target="_blank" rel="noopener">${t('askFriend')}</a></div>
  ${b.sp?`<p class="mut">${t('surgeNote')}</p>`:''}<p class="mut">${t('freeCancel')}</p><div class="acts"><button class="btn w" data-step="2">${t('back')}</button><button class="btn y" data-act="submit">${t('send')}</button></div></div>`}
 
 /* hagez */
-function vHomeHag(){return `<section class="hero"><p class="ar">احجزلي</p><p class="lead">${t('leadHag')}</p><div class="stack"><button class="btn w" data-role="req">${t('ctaNeed')}</button></div></section>
+function routeCard(){const r=S.route||{hs:'smart',time:'08:30'};const h=HOT.find(x=>x.id===r.hs)||HOT[0];const near=S.open.filter(o=>{const oh=hsFind(o);return oh&&(oh.id===h.id||E7Map.dist(oh.ll,h.ll)<3)&&Math.abs(mins(o.from)-mins(r.time))<=90});
+ return `<div class="sec"><div class="card route"><h2>${t('route')}</h2><div class="two"><div><label class="lbl" for="rtHs">${t('goingTo')}</label><select id="rtHs">${HOT.map(x=>`<option value="${x.id}" ${x.id===h.id?'selected':''}>${esc(AR()?x.ar:x.en)}</option>`).join('')}</select></div><div><label class="lbl" for="rtTime">${t('arriveAround')}</label><input type="time" id="rtTime" value="${r.time}"></div></div>
+ <div class="acts"><button class="btn y" data-act="route">${t('saveRoute')}</button><button class="btn ${S.here?'g':'gh'}" data-act="here">${S.here?'● ':''}${t('hereNow')}</button></div>
+ <p class="mut">${S.here?t('hereOn',{p:esc(AR()?h.ar:h.en)}):t('hereOff')}</p>
+ ${S.route?`<div class="onway"><b>${near.length?t('onWay',{n:near.length,p:esc(AR()?h.ar:h.en),t:r.time}):t('noneWay')}</b>${near.map(o=>`<div class="row owr">${icon(o.type)}<span class="grow">${esc(o.place)}<span class="mut"> · ${o.from}→${o.arrive}</span></span><button class="btn y sm" data-act="accept" data-id="${o.id}">+${o.base} ${t('egp')}</button></div>`).join('')}</div>`:''}</div></div>`}
+function calcCard(){const c=S.calc||{d:4,m:30};const per=Math.max(1,c.m/60)*TYPES.parking.rate*.9;const n=Math.round(per*c.d*4.3/5)*5;
+ return `<div class="sec"><div class="card"><h2>${t('calcH')}</h2><label class="lbl" for="cD">${t('calcDays')}: <b id="cDv">${c.d}</b></label><input type="range" id="cD" min="1" max="6" value="${c.d}" data-calc="d"><label class="lbl" for="cM">${t('calcMin')}: <b id="cMv">${c.m}</b></label><input type="range" id="cM" min="15" max="120" step="15" value="${c.m}" data-calc="m"><div class="big" id="cRes" style="margin-top:10px">${n} ${t('egp')}</div><p class="mut" id="cTxt">${t('calcRes',{n})}</p><p class="mut" style="font-size:12px">${t('calcNote')}</p></div></div>`}
+function vHomeHag(){return `<section class="hero"><p class="ar">احجزلي</p><p class="lead"><b>${t('pitchH')}</b><br>${t('pitchT')}</p><div class="stack"><button class="btn w" data-role="req">${t('ctaNeed')}</button></div></section>
+ ${routeCard()}
  <div class="sec"><h2>${t('bestEarn')}</h2><div class="best">${E7Map.hotspots().slice(0,4).map((h,i)=>{const tp=E7Map.top(h);return `<button class="bestc" data-hsfocus="${h.id}"><span class="rank">${i+1}</span>${icon(tp)}<span class="grow"><b>${esc(AR()?h.ar:h.en)}</b><span class="mut">${tn(tp)} · ${E7Map.liveTotal(h)} ${t(liveState().ok?'live7':'local7')}</span></span></button>`}).join('')}</div></div>
- <div class="sec"><h2>${t('nearby')}</h2>${S.open.map(o=>{const busy=S.jobs.some(j=>j.st<4&&ov(o,j));return `<div class="card"><div class="row">${icon(o.type)}<div class="grow"><strong>${esc(o.place)}</strong><div class="mut">${tn(o.type)} · ${t('forW',{n:esc(o.who)})} · ${dayLabel(o.day)} · ${o.from} → ${o.arrive}</div></div><span class="pill">${o.base} ${t('egp')}</span></div><div class="acts"><button class="btn y" data-act="accept" data-id="${o.id}">${t('accept')}</button><span class="mut">${t(o.pay==='Visa'?'visa':'cash')}</span>${busy?`<span class="pill x">${t('conflict')}</span>`:''}</div></div>`}).join('')||`<div class="empty">${t('noOpen')}</div>`}</div>`}
-function vHolding(){const mine=S.jobs.filter(j=>j.st<4);return `<div class="sec"><h2>${t('placesHolding')}</h2>${mine.map(j=>`<div class="card"><div class="row">${icon(j.type)}<div class="grow"><strong>${esc(j.place)}</strong><div class="mut">${t('forW',{n:esc(j.who)})} · ${dayLabel(j.day)} · ${j.from} → ${j.arrive} · ${j.base} ${t('egp')} ${t(j.pay==='Visa'?'visa':'cash')}</div></div><span class="pill ${j.st>=2?'g':''}">${flow(j.st)}</span></div><div class="acts">${j.st===1?`<button class="btn y" data-act="checkin" data-id="${j.id}">${t('imHere')}</button>`:''}${j.st===2?`<div class="pinin"><input id="pin-${j.id}" inputmode="numeric" maxlength="4" placeholder="${esc(t('enterPin',{n:j.who}))}" aria-label="${esc(t('enterPin',{n:j.who}))}"><button class="btn y" data-act="handover" data-id="${j.id}">${t('handOver')}</button></div><span class="mut">${t('demoPin',{p:esc(j.pin)})}</span>`:''}${j.st===3?`<span class="mut">${t('waitPay')}</span>`:''}${j.st<3?gcBtn(j):''}</div></div>`).join('')||`<div class="empty">${t('acceptFirst')}</div>`}</div>`}
+ ${calcCard()}
+ <div class="sec"><h2>${t('nearby')}</h2>${S.open.map(o=>{const busy=S.jobs.some(j=>j.st<4&&ov(o,j));return `<div class="card"><div class="row">${icon(o.type)}<div class="grow"><strong>${esc(o.place)}</strong><div class="mut">${tn(o.type)} · ${t('forW',{n:esc(o.who)})} · ${dayLabel(o.day)} · ${o.from} → ${o.arrive}</div></div><span class="pill">${o.base} ${t('egp')}</span></div><div class="acts"><button class="btn y" data-act="accept" data-id="${o.id}">${t('accept')}</button><span class="mut">${payName(o.pay)}</span>${busy?`<span class="pill x">${t('conflict')}</span>`:''}</div></div>`}).join('')||`<div class="empty">${t('noOpen')}</div>`}</div>`}
+function vHolding(){const mine=S.jobs.filter(j=>j.st<4);return `<div class="sec"><h2>${t('placesHolding')}</h2>${mine.map(j=>`<div class="card"><div class="row">${icon(j.type)}<div class="grow"><strong>${esc(j.place)}</strong><div class="mut">${t('forW',{n:esc(j.who)})} · ${dayLabel(j.day)} · ${j.from} → ${j.arrive} · ${j.base} ${t('egp')} ${payName(j.pay)}</div></div><span class="pill ${j.st>=2?'g':''}">${flow(j.st)}</span></div><div class="acts">${j.st===1?`<button class="btn y" data-act="checkin" data-id="${j.id}">${t('imHere')}</button>`:''}${j.st===2?`<div class="pinin"><input id="pin-${j.id}" inputmode="numeric" maxlength="4" placeholder="${esc(t('enterPin',{n:j.who}))}" aria-label="${esc(t('enterPin',{n:j.who}))}"><button class="btn y" data-act="handover" data-id="${j.id}">${t('handOver')}</button></div><span class="mut">${t('demoPin',{p:esc(j.pin)})}</span>`:''}${j.st===3?`<span class="mut">${t('waitPay')}</span>`:''}${j.st<3?gcBtn(j):''}</div></div>`).join('')||`<div class="empty">${t('acceptFirst')}</div>`}</div>`}
 
 /* map: see map.js */
 /* calendar */
@@ -1456,8 +1484,8 @@ function vCal(){const C=S.cal;const [Y,M]=C.ym.split('-').map(Number);const firs
  ${filt}${body} <div class="sync" style="margin-top:20px"><h2 style="font-size:22px">${t('sync')}</h2><p class="mut" style="margin-top:0">${t('syncTxt')}</p><div class="acts"><button class="btn y" data-act="ics">${t('exportAll')}</button><button class="btn gh" data-act="copyics">${t('copyIcs')}</button></div><p class="mut">${t('liveSync')}</p></div></div>`}
 
 /* wallet */
-function vWal(){if(S.role==='hag')return `<div class="sec"><h2>${t('earn')}</h2><div class="card"><div class="mut">${t('earned')}</div><div class="big">${S.earn} ${t('egp')}</div></div>${S.jobs.filter(j=>j.st===4).map(j=>`<div class="card row">${icon(j.type)}<div class="grow">${esc(j.place)}<div class="mut">${esc(j.who)} · ${t(j.pay==='Visa'?'visa':'cash')}</div></div><strong style="color:#5ee0a0">+${j.base}</strong></div>`).join('')||`<div class="empty">${t('finish')}</div>`}</div>`;
- return `<div class="sec"><h2>${t('wal')}</h2><div class="card"><div class="mut">${t('balance')}</div><div class="big">${S.balance} ${t('egp')}</div><div class="acts"><button class="btn y" data-act="topup">${t('topup')}</button></div></div>${S.tx.map(x=>`<div class="card row"><div class="grow">${esc(x.m)}</div><strong style="color:${x.a<0?'#ff8a80':'#5ee0a0'};direction:ltr">${x.a>0?'+':''}${x.a}</strong></div>`).join('')}<button class="btn w" data-act="reset" style="margin-top:8px;font-size:15px">${t('reset')}</button><p class="mut">${t('sample')}</p></div>`}
+function vWal(){if(S.role==='hag')return `<div class="sec"><h2>${t('earn')}</h2><div class="card"><div class="mut">${t('earned')}</div><div class="big">${S.earn} ${t('egp')}</div><div class="acts"><button class="btn y" data-act="install">${t('install')}</button></div></div>${S.jobs.filter(j=>j.st===4).map(j=>`<div class="card row">${icon(j.type)}<div class="grow">${esc(j.place)}<div class="mut">${esc(j.who)} · ${payName(j.pay)}</div></div><strong style="color:#5ee0a0">+${j.base}</strong></div>`).join('')||`<div class="empty">${t('finish')}</div>`}</div>`;
+ return `<div class="sec"><h2>${t('wal')}</h2><div class="card"><div class="mut">${t('balance')}</div><div class="big">${S.balance} ${t('egp')}</div><div class="acts"><button class="btn y" data-act="topup">${t('topup')}</button></div></div>${S.tx.map(x=>`<div class="card row"><div class="grow">${esc(x.m)}</div><strong style="color:${x.a<0?'#ff8a80':'#5ee0a0'};direction:ltr">${x.a>0?'+':''}${x.a}</strong></div>`).join('')}<button class="btn y" data-act="install" style="margin:8px 8px 0 0;font-size:15px">${t('install')}</button><button class="btn w" data-act="reset" style="margin-top:8px;font-size:15px">${t('reset')}</button><p class="mut">${t('sample')}</p></div>`}
 
 function render(){renderHead();renderNav();const tb=S.tab;let h;
  if(tb==='home')h=S.role==='req'?vHomeReq():vHomeHag();else if(tb==='map')h='';else if(tb==='req')h=S.role==='req'?vReq():vHolding();else if(tb==='cal')h=vCal();else h=vWal();
@@ -1501,18 +1529,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(a==='submit')return submit();
  if(a==='arrive'&&h){h.st=3;note(`Swap done at ${h.place}. Pay ${h.hagez}`,`التبديل تم في ${h.place}. ادفع لـ${h.hagez}`,h);return render()}
  if(a==='late'&&h){h.arrive=tadd(h.arrive,15);const nb=bill(h);h.base=nb.base;h.fee=nb.fee;h.price=nb.total;note(`${h.hagez} will hold until ${h.arrive}`,`${h.hagez} هيفضل حاجز لحد ${h.arrive}`,h);toast(t('tLate'));return render()}
- if(a==='pay'&&h){if(h.pay==='Visa'){if(S.balance<h.price)return toast(t('tTopup'));S.balance-=h.price;S.tx.unshift({m:'Hold #'+h.id+' · '+tn(h.type),a:-h.price})}h.st=4;toast(t('tPaid'));return render()}
+ if(a==='pay'&&h){if(h.pay==='Visa'&&h.price>0){if(S.balance<h.price)return toast(t('tTopup'));S.balance-=h.price;S.tx.unshift({m:'Hold #'+h.id+' · '+tn(h.type),a:-h.price})}h.st=4;toast(t('tPaid'));return render()}
  if(a==='rated'&&h){const tip=h.tipv||0;if(tip&&h.pay==='Visa'){if(S.balance<tip)return toast(t('tTopup'));S.balance-=tip;S.tx.unshift({m:'Tip · '+h.hagez,a:-tip})}h.rated=true;toast(t('tRated'));return render()}
  if(a==='cancel'&&h){S.holds=S.holds.filter(x=>x!==h);toast(t('tCancel'));return render()}
  if(a==='accept'){const o=S.open.find(x=>x.id===id);if(!o)return;if(S.jobs.some(j=>j.st<4&&ov(o,j)))return toast(t('tBusy'));S.open=S.open.filter(x=>x!==o);S.jobs.unshift({...o,st:1});S.tab='req';toast(t('tAccepted'));return render()}
  const j=S.jobs.find(x=>x.id===id);
  if(a==='checkin'&&j){j.st=2;note(`You checked in at ${j.place}`,`سجّلت وصولك في ${j.place}`);return render()}
  if(a==='handover'&&j){const v=(document.getElementById('pin-'+j.id)||{}).value||'';if(v.trim()!==j.pin)return toast(t('wrongPin'));j.st=3;render();setTimeout(()=>{j.st=4;S.earn+=j.base;note(`${j.who} paid you ${j.base} EGP`,`${j.who} دفعلك ${j.base} ج`);render()},2500);return}
+ if(a==='route'){S.route={hs:$('#rtHs').value,time:$('#rtTime').value||'08:30'};return render()}
+ if(a==='here'){S.here=!S.here;if(!S.route)S.route={hs:$('#rtHs').value,time:$('#rtTime').value||'08:30'};return render()}
+ if(a==='install'){doInstall();return}
  if(a==='topup'){S.balance+=200;S.tx.unshift({m:'Top-up',a:200});return render()}
  if(a==='reset'){const l=S.lang;S=seed();S.lang=l;draft=freshDraft();return render()}
  if(a==='ics'){const txt=ics();if(DL){DL.save({filename:'e7gezly-holds.ics',data:new Blob([txt],{type:'text/calendar'})}).then(()=>toast(t('savedF'))).catch(()=>{})}else copyText(txt);return}
  if(a==='copyics'){copyText(ics());return}
 });
+document.addEventListener('input',e=>{const r=e.target.closest('[data-calc]');if(!r)return;S.calc=Object.assign({d:4,m:30},S.calc||{},{[r.dataset.calc]:+r.value});const c=S.calc;const per=Math.max(1,c.m/60)*TYPES.parking.rate*.9;const n=Math.round(per*c.d*4.3/5)*5;$('#cDv').textContent=c.d;$('#cMv').textContent=c.m;$('#cRes').textContent=n+' '+t('egp');$('#cTxt').textContent=t('calcRes',{n});save()});
+let deferredInstall=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S.tab==='wal')render()});
+function doInstall(){if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(c=>{if(c.outcome==='accepted')toast(t('installed'));deferredInstall=null;render()})}else toast(t('installHint'))}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 function copyText(s){if(navigator.clipboard)navigator.clipboard.writeText(s).then(()=>toast(t('copied'))).catch(()=>toast('Copy failed'));}
 function liveState(){const L=E7Live.state;if(L.ok)return L;const c={};let n=0;const since=Date.now()-7*864e5;S.holds.forEach(h=>{if(!h.created||h.created<since||!h.hs)return;(c[h.hs]=c[h.hs]||{})[h.type]=((c[h.hs]||{})[h.type]||0)+1;n++});return{ok:false,counts:c,total:n,at:null}}
 const HEX={parking:'#ffd23f',table:'#ff8a3d',hospital:'#5ee0a0',line:'#7cc4ff',gov:'#c58cff'};
