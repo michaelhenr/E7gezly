@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
-# Manual for now: GitHub Pages on a private repo needs a paid plan.
-# Once the repo is public (or on Pro), add:  push: { branches: [main] }
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
