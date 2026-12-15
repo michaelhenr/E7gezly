@@ -980,7 +980,7 @@ window.E7Map = (function () {
   let noteClosed = false, plLayer, hsLayer, heatLayer, liveLayer, mineLayer, reqLayer, meLayer, sel = null, walk = null;
   const st = { view: 'default', heat: true, live: true, mine: true, places: true, type: 'all' };
   const TILE = {
-    default: { u: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', a: '&copy; OpenStreetMap contributors &copy; CARTO', o: { subdomains: 'abcd', maxZoom: 19 } },
+    default: { u: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', a: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors', o: { maxZoom: 19 } },
     satellite: { u: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', a: 'Imagery &copy; Esri, Maxar, Earthstar Geographics', o: { maxZoom: 19 },
       labels: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}' },
     terrain: { u: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', a: 'Map &copy; Esri, HERE, Garmin, OpenStreetMap contributors', o: { maxZoom: 19 } }
@@ -1012,7 +1012,7 @@ window.E7Map = (function () {
     if (sketchMode) { drawSketch(); paintViewButtons(); return; }
     if (tiles) map.removeLayer(tiles); if (tileOverlay) { map.removeLayer(tileOverlay); tileOverlay = null; }
     const T = TILE[v]; let fails = 0;
-    tiles = L.tileLayer(T.u, Object.assign({ attribution: T.a, detectRetina: true, crossOrigin: false }, T.o)).addTo(map);
+    tiles = L.tileLayer(T.u, Object.assign({ attribution: T.a, detectRetina: false, crossOrigin: false }, T.o)).addTo(map);
     tiles.bringToBack();
     if (T.labels) tileOverlay = L.tileLayer(T.labels, { maxZoom: 19, pane: 'overlayPane', opacity: .9 }).addTo(map);
     tiles.on('tileload', () => { online = true; });
