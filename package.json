@@ -1,0 +1,13 @@
+{
+  "name": "e7gezly",
+  "version": "3.0.0",
+  "private": true,
+  "description": "احجزلي (E7gezly): someone goes early and holds your place — parking, restaurant table, hospital queue, store line, government office.",
+  "scripts": {
+    "build": "python3 build.py",
+    "start": "python3 -m http.server 8080 --directory dist"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4"
+  }
+}
