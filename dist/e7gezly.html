@@ -818,13 +818,23 @@ body.onmap main{padding-bottom:0}
 .vf{color:#5ee0a0}
 .surge{color:var(--yel)}
 .chip.pick{border-color:var(--yel);color:var(--yel)}
+.pl-wrap{background:none;border:0}
+.pl{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--c);display:grid;place-items:center;font:13px/1 'Lilita One';color:#1a0f0c;box-shadow:0 2px 6px #0006;cursor:pointer}
+.pl-name{position:absolute;top:28px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffffff0;color:#1a0f0c;font:700 11px Rubik;padding:1px 6px;border-radius:6px;pointer-events:none;box-shadow:0 1px 4px #0004}
+.z-mid .pl-name{display:none}.z-lo .pl{scale:.6}
+.gmap{width:100%;height:220px;border:0;border-radius:16px;margin-top:12px;background:#2a1a16}
+.glinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sh4{margin:12px 0 6px;font-size:15px}
+.plist{display:grid;gap:6px}.plist button{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:8px 10px;text-align:start;min-height:44px}
+.plist i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:12px 'Lilita One';font-style:normal;color:#1a0f0c;flex:none}
+#mapnote a{color:var(--yel);font-weight:800}
 </style>
 <div id="mapwrap" hidden>
  <div id="mapbox" dir="ltr" data-view="default"></div>
- <div class="mtop"><label class="msearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="msearch" autocomplete="off" placeholder="Search districts and places"></label><div id="mresults" hidden></div><div id="mtypes"></div><div id="mapnote" hidden><span id="mnote"></span><button id="mnoteX" aria-label="Close">×</button></div></div>
+ <div class="mtop"><label class="msearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="msearch" autocomplete="off" placeholder="Search districts and places"></label><div id="mresults" hidden></div><div id="mtypes"></div><div id="mapnote" hidden><span><span id="mnote"></span> <a id="mlive" href="https://michaelhenr.github.io/E7gezly/" target="_blank" rel="noopener" hidden>Open the live map</a></span><button id="mnoteX" aria-label="Close">×</button></div></div>
  <button class="mquick th-satellite" id="mquick" data-mview="satellite"><span>Satellite</span></button>
- <div class="mctl"><button id="mlayers" aria-label="Layers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button><button id="mloc" aria-label="My location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="mzin" aria-label="Zoom in">+</button><button id="mzout" aria-label="Zoom out">−</button></div>
- <div id="mlayerpanel" hidden><h4 id="lbType">Map type</h4><div class="mvs"><button class="mv th-default" data-mview="default"><i></i><span class="vt">Default</span></button><button class="mv th-satellite" data-mview="satellite"><i></i><span class="vt">Satellite</span></button><button class="mv th-terrain" data-mview="terrain"><i></i><span class="vt">Terrain</span></button></div><h4 id="lbDet">Map details</h4><div class="ovs"><button class="chip on" data-mov="heat" id="ovHeat">Demand heat</button><button class="chip on" data-mov="live" id="ovLive">Live</button><button class="chip on" data-mov="mine" id="ovMine">My bookings</button></div></div>
+ <div class="mctl"><button id="mgm" aria-label="Open in Google Maps" title="Open in Google Maps"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#ea4335"/><circle cx="12" cy="10" r="2.8" fill="#fff"/></svg></button><button id="mlayers" aria-label="Layers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button><button id="mloc" aria-label="My location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="mzin" aria-label="Zoom in">+</button><button id="mzout" aria-label="Zoom out">−</button></div>
+ <div id="mlayerpanel" hidden><h4 id="lbType">Map type</h4><div class="mvs"><button class="mv th-default" data-mview="default"><i></i><span class="vt">Default</span></button><button class="mv th-satellite" data-mview="satellite"><i></i><span class="vt">Satellite</span></button><button class="mv th-terrain" data-mview="terrain"><i></i><span class="vt">Terrain</span></button></div><h4 id="lbDet">Map details</h4><div class="ovs"><button class="chip on" data-mov="heat" id="ovHeat">Demand heat</button><button class="chip on" data-mov="live" id="ovLive">Live</button><button class="chip on" data-mov="places" id="ovPlaces">Places</button><button class="chip on" data-mov="mine" id="ovMine">My bookings</button></div></div>
  <div id="msheet" hidden></div>
 </div>
 </main>
@@ -925,6 +935,8 @@ window.E7DATA = {
     {id:'october', en:'6th of October', ar:'6 أكتوبر', ll:[29.9722,30.9441], d:{parking:18,table:12,hospital:25,line:19,gov:29}, wait:75, venues:['October traffic unit','Al Hosary']},
     {id:'pyramids', en:'Pyramids · Haram', ar:'الهرم', ll:[29.9900,31.1500], d:{parking:22,table:16,hospital:8,line:7,gov:6}, wait:40, venues:['Grand Egyptian Museum area','Pyramids gate']}
   ],
+  /* Real places: names and coordinates from OpenStreetMap (Nominatim), Dec 2026. ODbL. */
+  places: [{"id": "p0", "type": "hospital", "en": "Dar Al Fouad Hospital, Nasr City", "ar": "مستشفى دار الفؤاد", "ll": [30.06579, 31.31963], "addr": "Youssef Abbas Bridge"}, {"id": "p1", "type": "hospital", "en": "Cleopatra Hospital", "ar": "مستشفى كليوباترا", "ll": [30.09316, 31.32974], "addr": "Cleopatra Street, Heliopolis"}, {"id": "p2", "type": "hospital", "en": "As-Salam International Hospital", "ar": "مستشفى السلام الدولي", "ll": [29.98507, 31.23094], "addr": "Corniche, Maadi"}, {"id": "p3", "type": "hospital", "en": "Saudi German Hospital", "ar": "المستشفى السعودي الألماني", "ll": [30.13304, 31.38412], "addr": "Taha Hussein Axis"}, {"id": "p4", "type": "hospital", "en": "Air Force Specialized Hospital", "ar": "المستشفى الجوي التخصصي", "ll": [30.01625, 31.43389], "addr": "90th South St, Fifth Settlement"}, {"id": "p5", "type": "hospital", "en": "Nasser Institute", "ar": "معهد ناصر", "ll": [30.0967, 31.24003], "addr": "Yosry St, El Sahel"}, {"id": "p6", "type": "hospital", "en": "Children's Cancer Hospital 57357", "ar": "مستشفى سرطان الأطفال 57357", "ll": [30.02318, 31.23783], "addr": "Zenhom, Sayeda Zeinab"}, {"id": "p7", "type": "hospital", "en": "Ain Shams Specialized Hospital", "ar": "المستشفى التخصصي عين شمس", "ll": [30.07643, 31.29045], "addr": "Abbasiya"}, {"id": "p8", "type": "hospital", "en": "Sheikh Zayed Specialized Hospital", "ar": "مستشفى الشيخ زايد التخصصي", "ll": [30.03211, 31.00332], "addr": "Sheikh Zayed"}, {"id": "p9", "type": "hospital", "en": "Dar El Shefa Hospital", "ar": "مستشفى دار الشفا", "ll": [30.07136, 31.27866], "addr": "Fahmy St, Abbasiya"}, {"id": "p10", "type": "hospital", "en": "Anglo-American Hospital", "ar": "مستشفى الأنجلو أمريكان", "ll": [30.04613, 31.22178], "addr": "Al Borg St, Zamalek"}, {"id": "p11", "type": "line", "en": "City Stars", "ar": "سيتي ستارز", "ll": [30.07332, 31.34424], "addr": "Omar Ibn El Khattab, Nasr City"}, {"id": "p12", "type": "line", "en": "Cairo Festival City Mall", "ar": "كايرو فستيفال سيتي مول", "ll": [30.02814, 31.40767], "addr": "Ring Road, New Cairo"}, {"id": "p13", "type": "line", "en": "Mall of Arabia", "ar": "مول العرب", "ll": [30.00676, 30.97611], "addr": "26th of July Axis, October"}, {"id": "p14", "type": "line", "en": "Mall of Egypt", "ar": "مول مصر", "ll": [29.97213, 31.01706], "addr": "Wahat Road, October"}, {"id": "p15", "type": "line", "en": "Point 90 Mall", "ar": "بوينت 90 مول", "ll": [30.02026, 31.49472], "addr": "AUC Axis, New Cairo"}, {"id": "p16", "type": "line", "en": "Arkan Plaza", "ar": "أركان بلازا", "ll": [30.0199, 31.00533], "addr": "Sheikh Zayed"}, {"id": "p17", "type": "line", "en": "Downtown Mall", "ar": "داون تاون مول", "ll": [30.0161, 31.41173], "addr": "Fifth Settlement"}, {"id": "p18", "type": "line", "en": "Genena Mall", "ar": "جنينة مول", "ll": [30.06093, 31.33215], "addr": "Al Batrawi St, Nasr City"}, {"id": "p19", "type": "line", "en": "Tivoli Dome", "ar": "تيفولي دوم", "ll": [30.08617, 31.34799], "addr": "Heliopolis"}, {"id": "p20", "type": "line", "en": "Sun City Mall", "ar": "سن سيتي مول", "ll": [30.10271, 31.38628], "addr": "Sheraton"}, {"id": "p21", "type": "gov", "en": "Abbasiya Passport Department", "ar": "الجوازات بالعباسية", "ll": [30.06649, 31.28601], "addr": "Shafik St, Abbasiya"}, {"id": "p22", "type": "gov", "en": "New Cairo Traffic Unit", "ar": "مرور التجمع الخامس", "ll": [29.98179, 31.42064], "addr": "El Mostaqbal St, Third Settlement"}, {"id": "p23", "type": "gov", "en": "Heliopolis Real Estate Registry Office", "ar": "مكتب توثيق الشهر العقاري مصر الجديدة", "ll": [30.10393, 31.3301], "addr": "Al Hegaz St, Heliopolis"}, {"id": "p24", "type": "gov", "en": "Foreign Affairs Documents Office", "ar": "مكتب التصديقات بوزارة الخارجية", "ll": [30.05795, 31.23829], "addr": "Wabour El Turgoman St"}, {"id": "p25", "type": "parking", "en": "Opera Garage", "ar": "جراج الأوبرا", "ll": [30.05076, 31.24814], "addr": "Ataba"}, {"id": "p26", "type": "parking", "en": "Smart Village Parking", "ar": "القرية الذكية", "ll": [30.07194, 31.01853], "addr": "Cairo–Alex Desert Rd"}, {"id": "p27", "type": "parking", "en": "Al Shohadaa Garage", "ar": "جراج الشهداء", "ll": [30.06185, 31.24602], "addr": "Ramses"}, {"id": "p28", "type": "table", "en": "Zööba Zamalek", "ar": "زوبا الزمالك", "ll": [30.061, 31.21928], "addr": "Saleh Ayoub St, Zamalek"}, {"id": "p29", "type": "table", "en": "Abou El Sid Zamalek", "ar": "أبو السيد الزمالك", "ll": [30.05944, 31.22425], "addr": "Zamalek"}, {"id": "p30", "type": "table", "en": "Sequoia", "ar": "سيكويا", "ll": [30.07331, 31.2225], "addr": "Abu El Feda St, Zamalek"}, {"id": "p31", "type": "table", "en": "Felfela", "ar": "فلفلة", "ll": [30.04658, 31.2382], "addr": "Hoda Shaarawy St, Downtown"}, {"id": "p32", "type": "table", "en": "Koshary Abou Tarek", "ar": "كشري أبو طارق", "ll": [30.05025, 31.23773], "addr": "Champollion St, Downtown"}, {"id": "p33", "type": "table", "en": "Café Riche", "ar": "مقهى ريش", "ll": [30.04697, 31.23824], "addr": "Talaat Harb St, Downtown"}],
   /* Hagezeen online now (sample) */
   hagezeen: [
     {n:'Omar',r:4.9,ll:[30.060,31.230],holds:312},{n:'Sara',r:4.8,ll:[30.064,31.215],holds:188},
@@ -964,8 +976,9 @@ window.E7DATA = {
 window.E7Map = (function () {
   const D = window.E7DATA;
   let A, map, tiles = null, tileOverlay = null, online = false, sketchMode = false, sketch = null;
-  let noteClosed = false, hsLayer, heatLayer, liveLayer, mineLayer, reqLayer, meLayer, sel = null, walk = null;
-  const st = { view: 'default', heat: true, live: true, mine: true, type: 'all' };
+  const LIVE = 'https://michaelhenr.github.io/E7gezly/';
+  let noteClosed = false, plLayer, hsLayer, heatLayer, liveLayer, mineLayer, reqLayer, meLayer, sel = null, walk = null;
+  const st = { view: 'default', heat: true, live: true, mine: true, places: true, type: 'all' };
   const TILE = {
     default: { u: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', a: '&copy; OpenStreetMap contributors &copy; CARTO', o: { subdomains: 'abcd', maxZoom: 19 } },
     satellite: { u: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', a: 'Imagery &copy; Esri, Maxar, Earthstar Geographics', o: { maxZoom: 19 },
@@ -982,7 +995,7 @@ window.E7Map = (function () {
     map = L.map('mapbox', { zoomControl: false, attributionControl: true, minZoom: 9, maxZoom: 18, worldCopyJump: false })
       .setView(D.center, D.zoom);
     map.attributionControl.setPrefix('');
-    hsLayer = L.layerGroup().addTo(map); heatLayer = L.layerGroup().addTo(map);
+    plLayer = L.layerGroup().addTo(map); hsLayer = L.layerGroup().addTo(map); heatLayer = L.layerGroup().addTo(map);
     liveLayer = L.layerGroup().addTo(map); mineLayer = L.layerGroup().addTo(map); reqLayer = L.layerGroup().addTo(map); meLayer = L.layerGroup().addTo(map);
     map.on('zoomend', zoomClass); zoomClass();
     map.on('click', () => closeSheet());
@@ -990,7 +1003,7 @@ window.E7Map = (function () {
     bindUI();
     refresh();
   }
-  function zoomClass() { const z = map.getZoom(); const el = document.getElementById('mapbox'); el.classList.toggle('z-lo', z < 12); el.classList.toggle('z-hi', z >= 14); }
+  function zoomClass() { const z = map.getZoom(); const el = document.getElementById('mapbox'); el.classList.toggle('z-lo', z < 12); el.classList.toggle('z-mid', z < 14); el.classList.toggle('z-hi', z >= 14); }
 
   /* ---------- base views ---------- */
   function setView(v, first) {
@@ -1012,7 +1025,7 @@ window.E7Map = (function () {
     if (tiles) { map.removeLayer(tiles); tiles = null; } if (tileOverlay) { map.removeLayer(tileOverlay); tileOverlay = null; }
     map.setMaxZoom(16);
     map.attributionControl.addAttribution('Offline sketch: simplified geometry');
-    if (!noteClosed) document.getElementById('mapnote').hidden = false;
+    if (!noteClosed) document.getElementById('mapnote').hidden = false; const lk = document.getElementById('mlive'); if (lk) { lk.href = LIVE; lk.hidden = false; }
     drawSketch();
   }
   function drawSketch() {
@@ -1055,6 +1068,45 @@ window.E7Map = (function () {
       if (st.heat) L.circle(h.ll, { radius: 300 + n * 14, stroke: false, fillColor: c, fillOpacity: .22, interactive: false }).addTo(heatLayer);
     });
   }
+  const PL = () => D.places || [];
+  const near = (ll, list, kmMax) => list.filter(p => km(p.ll, ll) < kmMax).sort((a, b) => km(a.ll, ll) - km(b.ll, ll));
+  function districtOf(ll) { return D.hotspots.slice().sort((a, b) => km(a.ll, ll) - km(b.ll, ll))[0]; }
+  function drawPlaces() {
+    plLayer.clearLayers(); if (!st.places) return;
+    PL().forEach(p => {
+      if (st.type !== 'all' && st.type !== p.type) return;
+      const m = L.marker(p.ll, { icon: L.divIcon({ className: 'pl-wrap', html: `<div class="pl" style="--c:${A.color(p.type)}">${A.letter(p.type)}</div><span class="pl-name">${esc(A.pname(p))}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: p.en, zIndexOffset: 500 });
+      m.on('click', e => { L.DomEvent.stopPropagation(e); openPlace(p); });
+      m.addTo(plLayer);
+    });
+  }
+  const gm = {
+    search: p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.en + ', Cairo') ,
+    dir: ll => `https://www.google.com/maps/dir/?api=1&destination=${ll[0]},${ll[1]}`,
+    pano: ll => `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll[0]},${ll[1]}`,
+    view: () => { const c = map.getCenter(); return `https://www.google.com/maps/@${c.lat.toFixed(5)},${c.lng.toFixed(5)},${map.getZoom()}z`; },
+    embed: (q, z) => `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=${z}&output=embed`
+  };
+  const gIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+  function gLinks(name, ll) {
+    return `<div class="glinks"><a class="gc" href="${name ? gm.search({ en: name }) : gm.dir(ll)}" target="_blank" rel="noopener">${gIcon}${A.t('openGM')}</a><a class="gc" href="${gm.dir(ll)}" target="_blank" rel="noopener">${A.t('directions')}</a><a class="gc" href="${gm.pano(ll)}" target="_blank" rel="noopener">${A.t('streetView')}</a></div>`;
+  }
+  function embed(q, z) { return sketchMode ? '' : `<iframe class="gmap" title="Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${gm.embed(q, z)}"></iframe>`; }
+  function openPlace(p) {
+    sel = p; const h = districtOf(p.ll); const wait = Math.round(h.wait * (p.type === 'hospital' || p.type === 'gov' ? 1.2 : .9));
+    const role = A.role();
+    document.getElementById('msheet').innerHTML = `<button class="x" id="mclose" aria-label="Close">×</button>
+      <div class="row"><div class="ic" style="background:${A.color(p.type)}">${A.letter(p.type)}</div><div class="grow"><strong style="font-size:19px">${esc(A.pname(p))}</strong>
+      <div class="mut">${A.typeName(p.type)} · ${esc(A.name(h))}</div></div></div>
+      <div class="kpis"><div><b>${h.d[p.type]}</b><span>${A.t('req7area')}</span></div><div><b>~${wait}′</b><span>${A.t('estHold')}</span></div><div><b>${D.hagezeen.filter(g => km(g.ll, p.ll) < 3).length}</b><span>${A.t('hzNear')}</span></div></div>
+      ${embed(p.en + ', Cairo', 16)}
+      <div class="acts">${role === 'req' ? `<button class="btn y" data-placehere="${esc(p.id)}">${A.t('holdHere')}</button>` : `<button class="btn y" data-earnhere="${h.id}">${A.t('jobsHere')}</button>`}</div>
+      ${gLinks(p.en, p.ll)}
+      <p class="mut" style="font-size:12px;margin:8px 0 0">${A.t('placeSrc')}</p>`;
+    document.getElementById('msheet').hidden = false;
+    document.getElementById('mclose').onclick = closeSheet;
+    map.flyTo(p.ll, Math.max(map.getZoom(), 15), { duration: .6 });
+  }
   function drawLive() {
     liveLayer.clearLayers(); reqLayer.clearLayers(); mineLayer.clearLayers();
     const role = A.role();
@@ -1081,18 +1133,19 @@ window.E7Map = (function () {
   /* ---------- sheet ---------- */
   function openSheet(h) {
     sel = h; const tt = total(h), tp = top(h), mx = Math.max(...Object.values(h.d));
-    const near = D.hagezeen.filter(g => km(g.ll, h.ll) < 3).length;
+    const nNear = D.hagezeen.filter(g => km(g.ll, h.ll) < 3).length;
     const bars = Object.entries(h.d).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
       `<div class="bar"><span>${A.typeName(k)}</span><div><i style="width:${Math.round(v / mx * 100)}%;background:${A.color(k)}"></i></div><b>${v}</b></div>`).join('');
     const role = A.role();
     document.getElementById('msheet').innerHTML = `<button class="x" id="mclose" aria-label="Close">×</button>
       <div class="row"><div class="ic" style="background:${A.color(tp)}">${A.letter(tp)}</div><div class="grow"><strong style="font-size:19px">${esc(A.name(h))}</strong>
       <div class="mut">${A.t('mostReq')}: <b style="color:#fff">${A.typeName(tp)}</b></div></div></div>
-      <div class="kpis"><div><b>${tt}</b><span>${A.t('req7')}</span></div><div><b>${h.wait}′</b><span>${A.t('avgHold')}</span></div><div><b>${near}</b><span>${A.t('hzNear')}</span></div></div>
+      <div class="kpis"><div><b>${tt}</b><span>${A.t('req7')}</span></div><div><b>${h.wait}′</b><span>${A.t('avgHold')}</span></div><div><b>${nNear}</b><span>${A.t('hzNear')}</span></div></div>
       ${bars}
-      <p class="mut" style="margin:8px 0 0">${A.t('venues')}: ${h.venues.map(esc).join(' · ')}</p>
+      ${(() => { const ps = near(h.ll, PL(), 3.5).slice(0, 6); return ps.length ? `<h4 class="sh4">${A.t('realPlaces')}</h4><div class="plist">${ps.map(p => `<button data-plgo="${esc(p.id)}"><i style="background:${A.color(p.type)}">${A.letter(p.type)}</i><span>${esc(A.pname(p))}</span></button>`).join('')}</div>` : `<p class="mut" style="margin:8px 0 0">${A.t('venues')}: ${h.venues.map(esc).join(' · ')}</p>`; })()}
+      ${embed(h.en + ', Cairo, Egypt', 14)}
       <div class="acts">${role === 'req' ? `<button class="btn y" data-here="${h.id}">${A.t('reqHere')}</button>` : `<button class="btn y" data-earnhere="${h.id}">${A.t('jobsHere')}</button>`}
-      <a class="gc" href="https://www.google.com/maps/dir/?api=1&destination=${h.ll[0]},${h.ll[1]}" target="_blank" rel="noopener">${A.t('directions')}</a></div>
+</div>${gLinks(h.en + ', Cairo', h.ll)}
       <p class="mut" style="font-size:12px;margin:8px 0 0">${A.t('sampleDemand')}</p>`;
     document.getElementById('msheet').hidden = false;
     document.getElementById('mclose').onclick = closeSheet;
@@ -1116,17 +1169,21 @@ window.E7Map = (function () {
       if (b.id === 'mzin') return map.zoomIn(); if (b.id === 'mzout') return map.zoomOut();
       if (b.id === 'mloc') return locate();
       if (b.dataset.mov) { st[b.dataset.mov] = !st[b.dataset.mov]; b.classList.toggle('on', st[b.dataset.mov]); refresh(); return; }
-      if (b.dataset.mtype) { st.type = b.dataset.mtype; document.querySelectorAll('[data-mtype]').forEach(x => x.classList.toggle('on', x === b)); drawHotspots(); return; }
+      if (b.dataset.mtype) { st.type = b.dataset.mtype; document.querySelectorAll('[data-mtype]').forEach(x => x.classList.toggle('on', x === b)); drawHotspots(); drawPlaces(); return; }
       if (b.dataset.here) { const h = D.hotspots.find(x => x.id === b.dataset.here); A.requestHere(h, top(h)); return; }
       if (b.dataset.earnhere) { const h = D.hotspots.find(x => x.id === b.dataset.earnhere); A.earnHere(h); return; }
+      if (b.dataset.plgo) { const p = PL().find(x => x.id === b.dataset.plgo); document.getElementById('msearch').value = ''; document.getElementById('mresults').hidden = true; if (p) openPlace(p); return; }
+      if (b.dataset.placehere) { const p = PL().find(x => x.id === b.dataset.placehere); A.requestHere({ id: districtOf(p.ll).id, en: '', venues: [p.en] }, p.type, p.en); return; }
+      if (b.id === 'mgm') { window.open(gm.view(), '_blank', 'noopener'); return; }
       if (b.dataset.hsgo) { const h = D.hotspots.find(x => x.id === b.dataset.hsgo); document.getElementById('msearch').value = ''; document.getElementById('mresults').hidden = true; openSheet(h); return; }
     });
     const inp = document.getElementById('msearch');
     inp.addEventListener('input', () => {
       const q = inp.value.trim().toLowerCase(); const r = document.getElementById('mresults');
       if (!q) { r.hidden = true; return; }
-      const hits = D.hotspots.filter(h => (h.en + ' ' + h.ar + ' ' + h.venues.join(' ')).toLowerCase().includes(q)).slice(0, 6);
-      r.innerHTML = hits.map(h => `<button data-hsgo="${h.id}"><b>${esc(A.name(h))}</b><span>${esc(h.venues[0])}</span></button>`).join('') || `<p>${A.t('noMatch')}</p>`;
+      const hits = D.hotspots.filter(h => (h.en + ' ' + h.ar + ' ' + h.venues.join(' ')).toLowerCase().includes(q)).slice(0, 4);
+      const ph = PL().filter(p => (p.en + ' ' + (p.ar || '') + ' ' + (p.addr || '')).toLowerCase().includes(q)).slice(0, 6);
+      r.innerHTML = hits.map(h => `<button data-hsgo="${h.id}"><b>${esc(A.name(h))}</b><span>${esc(h.venues[0])}</span></button>`).join('') + ph.map(p => `<button data-plgo="${esc(p.id)}"><b>${esc(A.pname(p))}</b><span>${A.typeName(p.type)} · ${esc(p.addr || '')}</span></button>`).join('') || `<p>${A.t('noMatch')}</p>`;
       r.hidden = false;
     });
   }
@@ -1141,7 +1198,7 @@ window.E7Map = (function () {
     }, () => { A.toast(A.t('noLoc')); map.flyTo(D.center, D.zoom); }, { timeout: 6000 });
   }
 
-  function refresh() { if (!map) return; drawHotspots(); drawLive(); }
+  function refresh() { if (!map) return; drawHotspots(); drawPlaces(); drawLive(); }
   function show() { if (!map) return; setTimeout(() => { map.invalidateSize(); }, 30); if (A.role() === 'req') startWalk(); else stopWalk(); refresh(); }
   function hide() { stopWalk(); closeSheet(); }
   function hotspots() { return D.hotspots.slice().sort((a, b) => total(b) - total(a)); }
@@ -1193,6 +1250,8 @@ offlineNote:["Offline sketch map: map imagery can't load inside this preview. Op
 pin:['Handover PIN','رقم التسليم'],pinTell:['Tell your Hagez this PIN only when you arrive.','قول الرقم للحاجز لما توصل بس.'],enterPin:['PIN from {n}','الرقم من {n}'],wrongPin:['Wrong PIN. Ask the requester again.','الرقم غلط. اسأل صاحب الطلب تاني.'],demoPin:['demo PIN {p}','رقم تجريبي {p}'],
 surge:['Busy area (+{p}%)','منطقة زحمة (+{p}%)'],surgeNote:['Busy areas pay Hagezeen more so someone accepts fast.','المناطق الزحمة بتدفع للحاجز أكتر علشان حد يقبل بسرعة.'],
 bestEarn:['Best places to earn now','أحسن أماكن للشغل دلوقتي'],openMap:['Open map','افتح الخريطة'],verified:['ID verified','هوية متأكدة'],holdsN:['{n} holds','{n} حجز'],pickMap:['Pick on map','اختار من الخريطة'],
+openGM:['Google Maps','خرائط جوجل'],streetView:['Street View','التجوّل الافتراضي'],req7area:['requests here, 7 days','طلب هنا في 7 أيام'],estHold:['est. hold','الحجز المتوقع'],holdHere:['Hold a place here','احجز مكان هنا'],placeSrc:['Place from OpenStreetMap. Demand and wait are sample estimates.','المكان من OpenStreetMap. الطلب والانتظار تقديرات تجريبية.'],realPlaces:['Real places here','أماكن حقيقية هنا'],ovPlaces:['Places','الأماكن'],liveMap:['Open the live map','افتح الخريطة الحية'],
+share:['Share on WhatsApp','شارك على واتساب'],shareTxt:['My E7gezly hold: {p}, {d} at {t}. Hagez: {h}.','حجزي على احجزلي: {p}، {d} الساعة {t}. الحاجز: {h}.'],nav:['Directions','الاتجاهات'],
 dl:[['Sa','Su','Mo','Tu','We','Th','Fr'],['سبت','حد','اتنين','تلات','أربع','خميس','جمعة']]
 };
 const TYPES={parking:{i:'P',rate:40,c:'var(--cP)'},table:{i:'T',rate:60,c:'var(--cT)'},hospital:{i:'+',rate:80,c:'var(--cH)'},line:{i:'L',rate:70,c:'var(--cL)'},gov:{i:'G',rate:60,c:'var(--cG)'}};
@@ -1282,6 +1341,7 @@ function holdCard(h){const acts=[];
  if(h.st===3)acts.push(`<button class="btn y" data-act="pay" data-id="${h.id}">${t('payX',{p:h.price,m:t(h.pay==='Visa'?'visa':'cash')})}</button>`);
  if(h.st<2)acts.push(`<button class="btn w" data-act="cancel" data-id="${h.id}">${t('cancel')}</button>`);
  if(h.st<4)acts.push(gcBtn(h));
+ if(h.st<4){const hh=hsFind(h);const q=encodeURIComponent(h.place+', Cairo');acts.push(`<a class="gc" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">${t('nav')}</a>`);acts.push(`<a class="gc" href="https://wa.me/?text=${encodeURIComponent(t('shareTxt',{p:h.place,d:dayLabel(h.day),t:h.from,h:h.hagez||'-'}))}" target="_blank" rel="noopener">${t('share')}</a>`)}
  const last=h.log&&h.log[0];const clash=S.holds.some(o=>o.st<4&&ov(h,o));
  return `<div class="card"><div class="row">${icon(h.type)}<div class="grow"><strong>${esc(h.place)}</strong><div class="mut">${tn(h.type)} · ${dayLabel(h.day)} · ${t('holdLine',{a:h.from,b:h.arrive})}</div><div class="mut">${h.hagez?`${t('hag')}: ${esc(h.hagez)} ★${h.rate} · <span class="vf">✓ ${t('verified')}</span>`:t('finding')} · ${h.price} ${t('egp')}${h.series?` · ${t('series')}`:''}</div></div><span class="pill ${h.st>=2?'g':''}">${flow(h.st)}</span></div>
  <div class="steps">${[0,1,2,3,4].map(i=>`<i class="${i<=h.st?'on':''}"></i>`).join('')}</div>${last?`<div class="log">${esc(last.t)} · ${esc(nm(last))}</div>`:''}${clash?`<div class="acts"><span class="pill x">${t('conflict')}</span></div>`:''}${acts.length?`<div class="acts">${acts.join('')}</div>`:''}</div>`}
@@ -1407,13 +1467,13 @@ const HEX={parking:'#ffd23f',table:'#ff8a3d',hospital:'#5ee0a0',line:'#7cc4ff',g
 function paintMapUI(){const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
  $('#msearch').placeholder=t('searchPh');set('lbType',t('mapType'));set('lbDet',t('mapDetails'));set('mnote',t('offlineNote'));
  document.querySelectorAll('[data-mview] .vt').forEach(e=>{e.textContent=t({default:'vDefault',satellite:'vSatellite',terrain:'vTerrain'}[e.parentNode.dataset.mview])});
- set('ovHeat',t('ovHeat'));set('ovLive',S.role==='req'?t('ovLive')+' · '+t('hag'):t('ovLive')+' · '+t('jobs'));set('ovMine',t('ovMine'));
+ set('ovHeat',t('ovHeat'));set('ovLive',S.role==='req'?t('ovLive')+' · '+t('hag'):t('ovLive')+' · '+t('jobs'));set('ovMine',t('ovMine'));set('ovPlaces',t('ovPlaces'));set('mlive',t('liveMap'));
  $('#mtypes').innerHTML=`<button class="chip ${E7Map.state.type==='all'?'on':''}" data-mtype="all">${t('all')}</button>`+Object.keys(TYPES).map(k=>`<button class="chip ${E7Map.state.type===k?'on':''}" data-mtype="${k}"><i style="background:${HEX[k]}"></i>${tn(k)}</button>`).join('')}
 render();
-E7Map.init({t,toast,role:()=>S.role,color:k=>HEX[k],letter:k=>TYPES[k].i,typeName:k=>tn(k),name:h=>AR()?h.ar:h.en,
+E7Map.init({t,toast,role:()=>S.role,color:k=>HEX[k],letter:k=>TYPES[k].i,typeName:k=>tn(k),name:h=>AR()?h.ar:h.en,pname:p=>AR()&&p.ar?p.ar:p.en,
  open:()=>S.open,mine:()=>S.role==='req'?S.holds.filter(h=>h.st<4&&h.day>=TK).slice(0,12):S.jobs.filter(j=>j.st<4),
  where:o=>{const h=hsFind(o);if(!h)return null;const j=(o.id%7-3)*.0012;return[h.ll[0]+j,h.ll[1]-j]},
- requestHere:(h,tp)=>{draft=freshDraft();draft.place=(h.venues[0]||h.en)+', '+h.en;draft.hs=h.id;draft.type=tp;S.role='req';S.tab='req';scrollTo(0,0);render()},
+ requestHere:(h,tp,nm)=>{draft=freshDraft();draft.place=nm||((h.venues[0]||h.en)+', '+h.en);draft.hs=h.id;draft.type=tp;S.role='req';S.tab='req';scrollTo(0,0);render()},
  earnHere:h=>{const n=S.open.filter(o=>o.hs===h.id).length;S.tab='home';render();toast(n?(AR()?`${n} طلبات في ${h.ar}`:`${n} open requests in ${h.en}`):(AR()?'مفيش طلبات هنا دلوقتي':'No open requests here right now'))},
  focusJob:id=>{S.tab='home';render();const e=document.querySelector(`[data-act=accept][data-id="${id}"]`);if(e){e.scrollIntoView({block:'center'});e.focus()}}});
 if(S.tab==='map'){paintMapUI();E7Map.show()}
