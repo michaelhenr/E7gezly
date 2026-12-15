@@ -5,8 +5,9 @@
 window.E7Map = (function () {
   const D = window.E7DATA;
   let A, map, tiles = null, tileOverlay = null, online = false, sketchMode = false, sketch = null;
-  let noteClosed = false, hsLayer, heatLayer, liveLayer, mineLayer, reqLayer, meLayer, sel = null, walk = null;
-  const st = { view: 'default', heat: true, live: true, mine: true, type: 'all' };
+  const LIVE = 'https://michaelhenr.github.io/E7gezly/';
+  let noteClosed = false, plLayer, hsLayer, heatLayer, liveLayer, mineLayer, reqLayer, meLayer, sel = null, walk = null;
+  const st = { view: 'default', heat: true, live: true, mine: true, places: true, type: 'all' };
   const TILE = {
     default: { u: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', a: '&copy; OpenStreetMap contributors &copy; CARTO', o: { subdomains: 'abcd', maxZoom: 19 } },
     satellite: { u: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', a: 'Imagery &copy; Esri, Maxar, Earthstar Geographics', o: { maxZoom: 19 },
@@ -23,7 +24,7 @@ window.E7Map = (function () {
     map = L.map('mapbox', { zoomControl: false, attributionControl: true, minZoom: 9, maxZoom: 18, worldCopyJump: false })
       .setView(D.center, D.zoom);
     map.attributionControl.setPrefix('');
-    hsLayer = L.layerGroup().addTo(map); heatLayer = L.layerGroup().addTo(map);
+    plLayer = L.layerGroup().addTo(map); hsLayer = L.layerGroup().addTo(map); heatLayer = L.layerGroup().addTo(map);
     liveLayer = L.layerGroup().addTo(map); mineLayer = L.layerGroup().addTo(map); reqLayer = L.layerGroup().addTo(map); meLayer = L.layerGroup().addTo(map);
     map.on('zoomend', zoomClass); zoomClass();
     map.on('click', () => closeSheet());
@@ -31,7 +32,7 @@ window.E7Map = (function () {
     bindUI();
     refresh();
   }
-  function zoomClass() { const z = map.getZoom(); const el = document.getElementById('mapbox'); el.classList.toggle('z-lo', z < 12); el.classList.toggle('z-hi', z >= 14); }
+  function zoomClass() { const z = map.getZoom(); const el = document.getElementById('mapbox'); el.classList.toggle('z-lo', z < 12); el.classList.toggle('z-mid', z < 14); el.classList.toggle('z-hi', z >= 14); }
 
   /* ---------- base views ---------- */
   function setView(v, first) {
@@ -53,7 +54,7 @@ window.E7Map = (function () {
     if (tiles) { map.removeLayer(tiles); tiles = null; } if (tileOverlay) { map.removeLayer(tileOverlay); tileOverlay = null; }
     map.setMaxZoom(16);
     map.attributionControl.addAttribution('Offline sketch: simplified geometry');
-    if (!noteClosed) document.getElementById('mapnote').hidden = false;
+    if (!noteClosed) document.getElementById('mapnote').hidden = false; const lk = document.getElementById('mlive'); if (lk) { lk.href = LIVE; lk.hidden = false; }
     drawSketch();
   }
   function drawSketch() {
@@ -96,6 +97,45 @@ window.E7Map = (function () {
       if (st.heat) L.circle(h.ll, { radius: 300 + n * 14, stroke: false, fillColor: c, fillOpacity: .22, interactive: false }).addTo(heatLayer);
     });
   }
+  const PL = () => D.places || [];
+  const near = (ll, list, kmMax) => list.filter(p => km(p.ll, ll) < kmMax).sort((a, b) => km(a.ll, ll) - km(b.ll, ll));
+  function districtOf(ll) { return D.hotspots.slice().sort((a, b) => km(a.ll, ll) - km(b.ll, ll))[0]; }
+  function drawPlaces() {
+    plLayer.clearLayers(); if (!st.places) return;
+    PL().forEach(p => {
+      if (st.type !== 'all' && st.type !== p.type) return;
+      const m = L.marker(p.ll, { icon: L.divIcon({ className: 'pl-wrap', html: `<div class="pl" style="--c:${A.color(p.type)}">${A.letter(p.type)}</div><span class="pl-name">${esc(A.pname(p))}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: p.en, zIndexOffset: 500 });
+      m.on('click', e => { L.DomEvent.stopPropagation(e); openPlace(p); });
+      m.addTo(plLayer);
+    });
+  }
+  const gm = {
+    search: p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.en + ', Cairo') ,
+    dir: ll => `https://www.google.com/maps/dir/?api=1&destination=${ll[0]},${ll[1]}`,
+    pano: ll => `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll[0]},${ll[1]}`,
+    view: () => { const c = map.getCenter(); return `https://www.google.com/maps/@${c.lat.toFixed(5)},${c.lng.toFixed(5)},${map.getZoom()}z`; },
+    embed: (q, z) => `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=${z}&output=embed`
+  };
+  const gIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+  function gLinks(name, ll) {
+    return `<div class="glinks"><a class="gc" href="${name ? gm.search({ en: name }) : gm.dir(ll)}" target="_blank" rel="noopener">${gIcon}${A.t('openGM')}</a><a class="gc" href="${gm.dir(ll)}" target="_blank" rel="noopener">${A.t('directions')}</a><a class="gc" href="${gm.pano(ll)}" target="_blank" rel="noopener">${A.t('streetView')}</a></div>`;
+  }
+  function embed(q, z) { return sketchMode ? '' : `<iframe class="gmap" title="Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${gm.embed(q, z)}"></iframe>`; }
+  function openPlace(p) {
+    sel = p; const h = districtOf(p.ll); const wait = Math.round(h.wait * (p.type === 'hospital' || p.type === 'gov' ? 1.2 : .9));
+    const role = A.role();
+    document.getElementById('msheet').innerHTML = `<button class="x" id="mclose" aria-label="Close">×</button>
+      <div class="row"><div class="ic" style="background:${A.color(p.type)}">${A.letter(p.type)}</div><div class="grow"><strong style="font-size:19px">${esc(A.pname(p))}</strong>
+      <div class="mut">${A.typeName(p.type)} · ${esc(A.name(h))}</div></div></div>
+      <div class="kpis"><div><b>${h.d[p.type]}</b><span>${A.t('req7area')}</span></div><div><b>~${wait}′</b><span>${A.t('estHold')}</span></div><div><b>${D.hagezeen.filter(g => km(g.ll, p.ll) < 3).length}</b><span>${A.t('hzNear')}</span></div></div>
+      ${embed(p.en + ', Cairo', 16)}
+      <div class="acts">${role === 'req' ? `<button class="btn y" data-placehere="${esc(p.id)}">${A.t('holdHere')}</button>` : `<button class="btn y" data-earnhere="${h.id}">${A.t('jobsHere')}</button>`}</div>
+      ${gLinks(p.en, p.ll)}
+      <p class="mut" style="font-size:12px;margin:8px 0 0">${A.t('placeSrc')}</p>`;
+    document.getElementById('msheet').hidden = false;
+    document.getElementById('mclose').onclick = closeSheet;
+    map.flyTo(p.ll, Math.max(map.getZoom(), 15), { duration: .6 });
+  }
   function drawLive() {
     liveLayer.clearLayers(); reqLayer.clearLayers(); mineLayer.clearLayers();
     const role = A.role();
@@ -122,18 +162,19 @@ window.E7Map = (function () {
   /* ---------- sheet ---------- */
   function openSheet(h) {
     sel = h; const tt = total(h), tp = top(h), mx = Math.max(...Object.values(h.d));
-    const near = D.hagezeen.filter(g => km(g.ll, h.ll) < 3).length;
+    const nNear = D.hagezeen.filter(g => km(g.ll, h.ll) < 3).length;
     const bars = Object.entries(h.d).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
       `<div class="bar"><span>${A.typeName(k)}</span><div><i style="width:${Math.round(v / mx * 100)}%;background:${A.color(k)}"></i></div><b>${v}</b></div>`).join('');
     const role = A.role();
     document.getElementById('msheet').innerHTML = `<button class="x" id="mclose" aria-label="Close">×</button>
       <div class="row"><div class="ic" style="background:${A.color(tp)}">${A.letter(tp)}</div><div class="grow"><strong style="font-size:19px">${esc(A.name(h))}</strong>
       <div class="mut">${A.t('mostReq')}: <b style="color:#fff">${A.typeName(tp)}</b></div></div></div>
-      <div class="kpis"><div><b>${tt}</b><span>${A.t('req7')}</span></div><div><b>${h.wait}′</b><span>${A.t('avgHold')}</span></div><div><b>${near}</b><span>${A.t('hzNear')}</span></div></div>
+      <div class="kpis"><div><b>${tt}</b><span>${A.t('req7')}</span></div><div><b>${h.wait}′</b><span>${A.t('avgHold')}</span></div><div><b>${nNear}</b><span>${A.t('hzNear')}</span></div></div>
       ${bars}
-      <p class="mut" style="margin:8px 0 0">${A.t('venues')}: ${h.venues.map(esc).join(' · ')}</p>
+      ${(() => { const ps = near(h.ll, PL(), 3.5).slice(0, 6); return ps.length ? `<h4 class="sh4">${A.t('realPlaces')}</h4><div class="plist">${ps.map(p => `<button data-plgo="${esc(p.id)}"><i style="background:${A.color(p.type)}">${A.letter(p.type)}</i><span>${esc(A.pname(p))}</span></button>`).join('')}</div>` : `<p class="mut" style="margin:8px 0 0">${A.t('venues')}: ${h.venues.map(esc).join(' · ')}</p>`; })()}
+      ${embed(h.en + ', Cairo, Egypt', 14)}
       <div class="acts">${role === 'req' ? `<button class="btn y" data-here="${h.id}">${A.t('reqHere')}</button>` : `<button class="btn y" data-earnhere="${h.id}">${A.t('jobsHere')}</button>`}
-      <a class="gc" href="https://www.google.com/maps/dir/?api=1&destination=${h.ll[0]},${h.ll[1]}" target="_blank" rel="noopener">${A.t('directions')}</a></div>
+</div>${gLinks(h.en + ', Cairo', h.ll)}
       <p class="mut" style="font-size:12px;margin:8px 0 0">${A.t('sampleDemand')}</p>`;
     document.getElementById('msheet').hidden = false;
     document.getElementById('mclose').onclick = closeSheet;
@@ -157,17 +198,21 @@ window.E7Map = (function () {
       if (b.id === 'mzin') return map.zoomIn(); if (b.id === 'mzout') return map.zoomOut();
       if (b.id === 'mloc') return locate();
       if (b.dataset.mov) { st[b.dataset.mov] = !st[b.dataset.mov]; b.classList.toggle('on', st[b.dataset.mov]); refresh(); return; }
-      if (b.dataset.mtype) { st.type = b.dataset.mtype; document.querySelectorAll('[data-mtype]').forEach(x => x.classList.toggle('on', x === b)); drawHotspots(); return; }
+      if (b.dataset.mtype) { st.type = b.dataset.mtype; document.querySelectorAll('[data-mtype]').forEach(x => x.classList.toggle('on', x === b)); drawHotspots(); drawPlaces(); return; }
       if (b.dataset.here) { const h = D.hotspots.find(x => x.id === b.dataset.here); A.requestHere(h, top(h)); return; }
       if (b.dataset.earnhere) { const h = D.hotspots.find(x => x.id === b.dataset.earnhere); A.earnHere(h); return; }
+      if (b.dataset.plgo) { const p = PL().find(x => x.id === b.dataset.plgo); document.getElementById('msearch').value = ''; document.getElementById('mresults').hidden = true; if (p) openPlace(p); return; }
+      if (b.dataset.placehere) { const p = PL().find(x => x.id === b.dataset.placehere); A.requestHere({ id: districtOf(p.ll).id, en: '', venues: [p.en] }, p.type, p.en); return; }
+      if (b.id === 'mgm') { window.open(gm.view(), '_blank', 'noopener'); return; }
       if (b.dataset.hsgo) { const h = D.hotspots.find(x => x.id === b.dataset.hsgo); document.getElementById('msearch').value = ''; document.getElementById('mresults').hidden = true; openSheet(h); return; }
     });
     const inp = document.getElementById('msearch');
     inp.addEventListener('input', () => {
       const q = inp.value.trim().toLowerCase(); const r = document.getElementById('mresults');
       if (!q) { r.hidden = true; return; }
-      const hits = D.hotspots.filter(h => (h.en + ' ' + h.ar + ' ' + h.venues.join(' ')).toLowerCase().includes(q)).slice(0, 6);
-      r.innerHTML = hits.map(h => `<button data-hsgo="${h.id}"><b>${esc(A.name(h))}</b><span>${esc(h.venues[0])}</span></button>`).join('') || `<p>${A.t('noMatch')}</p>`;
+      const hits = D.hotspots.filter(h => (h.en + ' ' + h.ar + ' ' + h.venues.join(' ')).toLowerCase().includes(q)).slice(0, 4);
+      const ph = PL().filter(p => (p.en + ' ' + (p.ar || '') + ' ' + (p.addr || '')).toLowerCase().includes(q)).slice(0, 6);
+      r.innerHTML = hits.map(h => `<button data-hsgo="${h.id}"><b>${esc(A.name(h))}</b><span>${esc(h.venues[0])}</span></button>`).join('') + ph.map(p => `<button data-plgo="${esc(p.id)}"><b>${esc(A.pname(p))}</b><span>${A.typeName(p.type)} · ${esc(p.addr || '')}</span></button>`).join('') || `<p>${A.t('noMatch')}</p>`;
       r.hidden = false;
     });
   }
@@ -182,7 +227,7 @@ window.E7Map = (function () {
     }, () => { A.toast(A.t('noLoc')); map.flyTo(D.center, D.zoom); }, { timeout: 6000 });
   }
 
-  function refresh() { if (!map) return; drawHotspots(); drawLive(); }
+  function refresh() { if (!map) return; drawHotspots(); drawPlaces(); drawLive(); }
   function show() { if (!map) return; setTimeout(() => { map.invalidateSize(); }, 30); if (A.role() === 'req') startWalk(); else stopWalk(); refresh(); }
   function hide() { stopWalk(); closeSheet(); }
   function hotspots() { return D.hotspots.slice().sort((a, b) => total(b) - total(a)); }

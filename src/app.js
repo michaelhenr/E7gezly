@@ -39,6 +39,8 @@ offlineNote:["Offline sketch map: map imagery can't load inside this preview. Op
 pin:['Handover PIN','رقم التسليم'],pinTell:['Tell your Hagez this PIN only when you arrive.','قول الرقم للحاجز لما توصل بس.'],enterPin:['PIN from {n}','الرقم من {n}'],wrongPin:['Wrong PIN. Ask the requester again.','الرقم غلط. اسأل صاحب الطلب تاني.'],demoPin:['demo PIN {p}','رقم تجريبي {p}'],
 surge:['Busy area (+{p}%)','منطقة زحمة (+{p}%)'],surgeNote:['Busy areas pay Hagezeen more so someone accepts fast.','المناطق الزحمة بتدفع للحاجز أكتر علشان حد يقبل بسرعة.'],
 bestEarn:['Best places to earn now','أحسن أماكن للشغل دلوقتي'],openMap:['Open map','افتح الخريطة'],verified:['ID verified','هوية متأكدة'],holdsN:['{n} holds','{n} حجز'],pickMap:['Pick on map','اختار من الخريطة'],
+openGM:['Google Maps','خرائط جوجل'],streetView:['Street View','التجوّل الافتراضي'],req7area:['requests here, 7 days','طلب هنا في 7 أيام'],estHold:['est. hold','الحجز المتوقع'],holdHere:['Hold a place here','احجز مكان هنا'],placeSrc:['Place from OpenStreetMap. Demand and wait are sample estimates.','المكان من OpenStreetMap. الطلب والانتظار تقديرات تجريبية.'],realPlaces:['Real places here','أماكن حقيقية هنا'],ovPlaces:['Places','الأماكن'],liveMap:['Open the live map','افتح الخريطة الحية'],
+share:['Share on WhatsApp','شارك على واتساب'],shareTxt:['My E7gezly hold: {p}, {d} at {t}. Hagez: {h}.','حجزي على احجزلي: {p}، {d} الساعة {t}. الحاجز: {h}.'],nav:['Directions','الاتجاهات'],
 dl:[['Sa','Su','Mo','Tu','We','Th','Fr'],['سبت','حد','اتنين','تلات','أربع','خميس','جمعة']]
 };
 const TYPES={parking:{i:'P',rate:40,c:'var(--cP)'},table:{i:'T',rate:60,c:'var(--cT)'},hospital:{i:'+',rate:80,c:'var(--cH)'},line:{i:'L',rate:70,c:'var(--cL)'},gov:{i:'G',rate:60,c:'var(--cG)'}};
@@ -128,6 +130,7 @@ function holdCard(h){const acts=[];
  if(h.st===3)acts.push(`<button class="btn y" data-act="pay" data-id="${h.id}">${t('payX',{p:h.price,m:t(h.pay==='Visa'?'visa':'cash')})}</button>`);
  if(h.st<2)acts.push(`<button class="btn w" data-act="cancel" data-id="${h.id}">${t('cancel')}</button>`);
  if(h.st<4)acts.push(gcBtn(h));
+ if(h.st<4){const hh=hsFind(h);const q=encodeURIComponent(h.place+', Cairo');acts.push(`<a class="gc" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">${t('nav')}</a>`);acts.push(`<a class="gc" href="https://wa.me/?text=${encodeURIComponent(t('shareTxt',{p:h.place,d:dayLabel(h.day),t:h.from,h:h.hagez||'-'}))}" target="_blank" rel="noopener">${t('share')}</a>`)}
  const last=h.log&&h.log[0];const clash=S.holds.some(o=>o.st<4&&ov(h,o));
  return `<div class="card"><div class="row">${icon(h.type)}<div class="grow"><strong>${esc(h.place)}</strong><div class="mut">${tn(h.type)} · ${dayLabel(h.day)} · ${t('holdLine',{a:h.from,b:h.arrive})}</div><div class="mut">${h.hagez?`${t('hag')}: ${esc(h.hagez)} ★${h.rate} · <span class="vf">✓ ${t('verified')}</span>`:t('finding')} · ${h.price} ${t('egp')}${h.series?` · ${t('series')}`:''}</div></div><span class="pill ${h.st>=2?'g':''}">${flow(h.st)}</span></div>
  <div class="steps">${[0,1,2,3,4].map(i=>`<i class="${i<=h.st?'on':''}"></i>`).join('')}</div>${last?`<div class="log">${esc(last.t)} · ${esc(nm(last))}</div>`:''}${clash?`<div class="acts"><span class="pill x">${t('conflict')}</span></div>`:''}${acts.length?`<div class="acts">${acts.join('')}</div>`:''}</div>`}
@@ -253,13 +256,13 @@ const HEX={parking:'#ffd23f',table:'#ff8a3d',hospital:'#5ee0a0',line:'#7cc4ff',g
 function paintMapUI(){const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
  $('#msearch').placeholder=t('searchPh');set('lbType',t('mapType'));set('lbDet',t('mapDetails'));set('mnote',t('offlineNote'));
  document.querySelectorAll('[data-mview] .vt').forEach(e=>{e.textContent=t({default:'vDefault',satellite:'vSatellite',terrain:'vTerrain'}[e.parentNode.dataset.mview])});
- set('ovHeat',t('ovHeat'));set('ovLive',S.role==='req'?t('ovLive')+' · '+t('hag'):t('ovLive')+' · '+t('jobs'));set('ovMine',t('ovMine'));
+ set('ovHeat',t('ovHeat'));set('ovLive',S.role==='req'?t('ovLive')+' · '+t('hag'):t('ovLive')+' · '+t('jobs'));set('ovMine',t('ovMine'));set('ovPlaces',t('ovPlaces'));set('mlive',t('liveMap'));
  $('#mtypes').innerHTML=`<button class="chip ${E7Map.state.type==='all'?'on':''}" data-mtype="all">${t('all')}</button>`+Object.keys(TYPES).map(k=>`<button class="chip ${E7Map.state.type===k?'on':''}" data-mtype="${k}"><i style="background:${HEX[k]}"></i>${tn(k)}</button>`).join('')}
 render();
-E7Map.init({t,toast,role:()=>S.role,color:k=>HEX[k],letter:k=>TYPES[k].i,typeName:k=>tn(k),name:h=>AR()?h.ar:h.en,
+E7Map.init({t,toast,role:()=>S.role,color:k=>HEX[k],letter:k=>TYPES[k].i,typeName:k=>tn(k),name:h=>AR()?h.ar:h.en,pname:p=>AR()&&p.ar?p.ar:p.en,
  open:()=>S.open,mine:()=>S.role==='req'?S.holds.filter(h=>h.st<4&&h.day>=TK).slice(0,12):S.jobs.filter(j=>j.st<4),
  where:o=>{const h=hsFind(o);if(!h)return null;const j=(o.id%7-3)*.0012;return[h.ll[0]+j,h.ll[1]-j]},
- requestHere:(h,tp)=>{draft=freshDraft();draft.place=(h.venues[0]||h.en)+', '+h.en;draft.hs=h.id;draft.type=tp;S.role='req';S.tab='req';scrollTo(0,0);render()},
+ requestHere:(h,tp,nm)=>{draft=freshDraft();draft.place=nm||((h.venues[0]||h.en)+', '+h.en);draft.hs=h.id;draft.type=tp;S.role='req';S.tab='req';scrollTo(0,0);render()},
  earnHere:h=>{const n=S.open.filter(o=>o.hs===h.id).length;S.tab='home';render();toast(n?(AR()?`${n} طلبات في ${h.ar}`:`${n} open requests in ${h.en}`):(AR()?'مفيش طلبات هنا دلوقتي':'No open requests here right now'))},
  focusJob:id=>{S.tab='home';render();const e=document.querySelector(`[data-act=accept][data-id="${id}"]`);if(e){e.scrollIntoView({block:'center'});e.focus()}}});
 if(S.tab==='map'){paintMapUI();E7Map.show()}
