@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E7gezly</title>
+<meta name="claude:search" content="E7gezly (احجزلي) is a place-holding app: a requester asks someone to go early and hold a parking spot, restaurant table, hospital registration or shop queue, and a Hagez accepts, holds the place and hands it over. Bold red and yellow mobile app in English and Arabic with queue tickets, a month, week and agenda calendar with Google Calendar export, a Cairo map with Default, Satellite and Terrain views and demand signs per district, recurring bookings, handover PIN, wallet and ratings, switchable between requester and Hagez roles.">
+<style>/*LEAFLET_CSS*/</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Lalezar&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#e63b2e;--red2:#c92e22;--deep:#140b09;--panel:#1d1210;--panel2:#26170f;--line:#3a2622;--yel:#ffd23f;--yel2:#a78100;--cream:#fdf8ef;--ink:#1a0f0c;--green:#14935a;--mut:#c9b7b2;--cP:#ffd23f;--cT:#ff8a3d;--cH:#5ee0a0;--cL:#7cc4ff;--cG:#c58cff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--deep);color:#fff;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+a{color:var(--yel)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--deep);position:relative}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<style>
+header{display:flex;align-items:center;gap:6px;padding:12px 12px;position:sticky;top:0;z-index:20;background:var(--deep);border-bottom:1px solid #2a1a16}
+.logo{white-space:nowrap;font:clamp(18px,5.2vw,28px)/1 'Lilita One';color:var(--red);text-shadow:2px 2px 0 var(--yel2),3px 3px 0 #000;letter-spacing:.5px;flex:1}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{background:none;font-weight:800;padding:8px 10px;border-radius:999px;min-height:40px;font-size:14px;white-space:nowrap}
+.seg button.on{background:var(--red);box-shadow:0 3px 0 var(--red2)}
+.hbtn{width:42px;height:42px;flex:none;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;position:relative;font-weight:800;font-size:15px}
+.hbtn b{position:absolute;top:-3px;inset-inline-end:-3px;background:var(--yel);color:var(--ink);font-size:12px;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center}
+.notes{position:absolute;inset-inline:12px;top:70px;background:var(--deep);border:1px solid var(--line);border-radius:22px;padding:6px 16px;z-index:30;box-shadow:0 20px 40px #000a;display:none}
+.notes.open{display:block}
+.notes h3{margin:10px 0 0;font:20px 'Lilita One'}
+.notes p{margin:0;padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px}
+.notes p:last-child{border:0}.notes time{color:var(--mut);font-size:14px;flex:none}
+@media(max-width:400px){.seg button{padding:8px 8px;font-size:13px}.hbtn{width:40px;height:40px}.logo{font-size:17px;flex:1 0 auto}}
+</style>
+<header>
+  <div class="logo">E7GEZLY</div>
+  <div class="seg"><button id="rReq" class="on">Requester</button><button id="rHag">Hagez</button></div>
+  <button class="hbtn" id="lang" aria-label="Language">ع</button>
+  <button class="hbtn" id="bell" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="nCount">0</b></button>
+</header>
+<div class="notes" id="notes"></div>
+
+<style>
+main{flex:1;padding-bottom:110px;position:relative}
+.hero{background:repeating-linear-gradient(135deg,var(--red) 0 34px,#e8473a 34px 68px);padding:26px 18px 34px}
+.ar{font:56px/1 Lalezar;color:var(--yel);text-shadow:2px 3px 0 var(--yel2),4px 6px 0 #0005;text-align:end;transform:rotate(-4deg);margin:0 0 10px}
+.hero p.lead{font-size:clamp(18px,4.8vw,23px);font-weight:500;margin:0 0 22px;max-width:30ch}
+.btn{display:inline-block;font-weight:800;font-size:19px;padding:15px 24px;border-radius:20px;min-height:50px;transition:transform .1s;text-decoration:none;text-align:center}
+.btn:active{transform:translateY(3px)}
+.y{background:var(--yel);color:var(--ink);box-shadow:0 6px 0 var(--yel2)}
+.w{background:#fff;color:var(--ink);box-shadow:0 6px 0 var(--red2)}
+.r{background:var(--red);color:#fff;box-shadow:0 5px 0 var(--red2)}
+.gh{background:var(--panel2);color:#fff;border:1px solid var(--line)}
+.stack{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.ticket{background:var(--cream);color:var(--ink);border-radius:26px;padding:20px 22px 16px;margin:28px 6px 0;transform:rotate(-3deg);box-shadow:10px 12px 0 #7d1810;position:relative}
+.ticket .k{color:var(--red);font-weight:800;font-size:18px;padding-inline-end:128px}
+.ticket .num{font:92px/1 'Lilita One';color:var(--red);text-shadow:4px 4px 0 var(--yel),6px 6px 0 #000;direction:ltr;text-align:start}
+.stamp{position:absolute;inset-inline-end:20px;top:20px;border:4px solid var(--green);color:var(--green);font-weight:800;border-radius:12px;padding:4px 12px;transform:rotate(6deg);font-size:19px}
+.ticket .foot{border-top:2px dashed #e5cfc9;margin-top:12px;padding-top:10px;display:flex;justify-content:space-between;font-weight:800;gap:8px;flex-wrap:wrap}
+.sec{padding:22px 16px 0}
+.sec h2{font:26px/1.1 'Lilita One';margin:0 0 12px;letter-spacing:.3px}
+.lalez .sec h2,.lalez .notes h3{font-family:Lalezar;font-weight:400}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:12px;align-items:center}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;font:20px 'Lilita One';color:var(--ink)}
+.grow{flex:1}
+.mut{color:var(--mut);font-size:14px}
+.pill{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:#ffd23f22;color:var(--yel);white-space:nowrap}
+.pill.g{background:#14935a33;color:#5ee0a0}.pill.b{background:#ffffff1a;color:#fff}.pill.x{background:#e63b2e33;color:#ff8a80}
+.steps{display:flex;gap:6px;margin-top:12px}
+.steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.steps i.on{background:var(--yel)}
+.acts{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.acts .btn{font-size:15px;padding:10px 15px;min-height:44px;border-radius:14px}
+.log{margin-top:10px;font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.log::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;box-shadow:0 0 0 4px #14935a33}
+.empty{color:var(--mut);text-align:center;padding:24px}
+.stars{display:flex;gap:4px;margin-top:10px}
+.stars button{background:none;font-size:30px;line-height:1;color:#5a403a;min-width:44px;min-height:44px}
+.stars button.on{color:var(--yel)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:7px}
+.chip.on{border-color:var(--yel);color:var(--yel)}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+</style>
+<main><div id="view"></div>
+<style>
+body.onmap main{padding-bottom:0}
+#mapwrap{position:relative;height:calc(100dvh - 69px - 82px);min-height:420px}
+#mapbox{position:absolute;inset:0;background:#e9e4da;font-family:Rubik,system-ui,sans-serif}
+#mapbox[data-view=satellite]{background:#5d5240 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .26 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#mapbox[data-view=terrain]{background:#ece4cf}
+.leaflet-container a.gc{color:#fff}
+.mtop{position:absolute;top:10px;inset-inline:10px;z-index:500;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.mtop>*{pointer-events:auto}
+.msearch{display:flex;align-items:center;gap:8px;background:#fff;color:#1a0f0c;border-radius:999px;padding:0 14px;box-shadow:0 4px 16px #0005;min-height:48px}
+.msearch input{background:none;border:0;color:#1a0f0c;padding:0;min-height:46px}
+.msearch input:focus-visible{outline:none}.msearch:focus-within{outline:3px solid var(--yel)}
+#mresults{background:#fff;color:#1a0f0c;border-radius:18px;box-shadow:0 8px 24px #0006;overflow:hidden}
+#mresults button{display:block;width:100%;text-align:start;background:none;padding:10px 16px;border-bottom:1px solid #eee;min-height:48px;color:#1a0f0c}
+#mresults span{display:block;font-size:13px;color:#7a6a64}#mresults p{margin:0;padding:12px 16px}
+#mtypes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#mtypes .chip{background:#fff;color:#1a0f0c;border:0;box-shadow:0 2px 8px #0004;flex:none}
+#mtypes .chip.on{background:var(--red);color:#fff}
+.mctl{position:absolute;inset-inline-end:10px;bottom:24px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.mctl button{width:46px;height:46px;border-radius:12px;background:#fff;color:#1a0f0c;font-size:22px;font-weight:700;box-shadow:0 3px 10px #0005;display:grid;place-items:center}
+.mquick{position:absolute;inset-inline-start:10px;bottom:24px;z-index:500;width:72px;height:72px;border-radius:14px;border:3px solid #fff;box-shadow:0 3px 12px #0006;display:flex;align-items:flex-end;justify-content:center;padding:0 0 4px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+.th-default,.mv.th-default i{background:linear-gradient(135deg,#f3efe6 0 40%,#9fd0f5 40% 52%,#f3efe6 52%),#f3efe6}
+.th-satellite,.mv.th-satellite i{background:radial-gradient(circle at 30% 30%,#7a8a4a,#4f5a32 40%,#6d5d44 70%),#5d5240}
+.th-terrain,.mv.th-terrain i{background:repeating-radial-gradient(circle at 60% 60%,#ece4cf 0 6px,#c9b48a 6px 7px),#ece4cf}
+.mquick.th-default{color:#1a0f0c;text-shadow:none}
+#mlayerpanel{position:absolute;inset-inline:10px;bottom:106px;z-index:600;background:var(--deep);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 14px 40px #000a}
+#mlayerpanel h4{margin:0 0 10px;font-size:15px}
+.mvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.mv{background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:13px}
+.mv i{display:block;width:100%;aspect-ratio:1.4;border-radius:12px;border:3px solid transparent}
+.mv.on i{border-color:var(--yel)}.mv.on{color:var(--yel)}
+.ovs{display:flex;gap:8px;flex-wrap:wrap}
+#mapnote{display:flex;gap:8px;align-items:flex-start;background:#140b09ee;border:1px solid var(--line);border-radius:14px;padding:8px 6px 8px 12px;font-size:12.5px;line-height:1.4;color:var(--mut)}#mapnote[hidden]{display:none}#mapnote button{background:none;font-size:20px;min-width:36px;min-height:36px;color:#fff}
+#msheet{position:absolute;inset-inline:0;bottom:0;z-index:700;background:var(--deep);border-radius:24px 24px 0 0;border-top:1px solid var(--line);padding:18px 16px 16px;box-shadow:0 -10px 40px #000a;max-height:75%;overflow:auto}
+#msheet .x{position:absolute;top:10px;inset-inline-end:12px;width:40px;height:40px;border-radius:50%;background:var(--panel);font-size:22px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.kpis div{background:var(--panel);border-radius:14px;padding:10px;text-align:center}
+.kpis b{display:block;font:26px/1.1 'Lilita One'}.kpis span{font-size:12px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:minmax(0,9em) 1fr 2.4em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar div{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.bar b{text-align:end}
+.hs-wrap{background:none;border:0}
+.hs{width:44px;height:44px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--c);border:3px solid #1a0f0c;box-shadow:0 4px 10px #0007;display:grid;place-items:center;position:relative;cursor:pointer}
+.hs b{transform:rotate(45deg);font:20px/1 'Lilita One';color:#1a0f0c}
+.hs i{position:absolute;top:-8px;right:-14px;transform:rotate(45deg);background:#e63b2e;color:#fff;font:700 11px/1 Rubik;font-style:normal;padding:3px 6px;border-radius:999px;border:2px solid #fff}
+.hs.lv1{scale:.72}.hs.lv2{scale:.95}
+.hs.lv3::after{content:"";position:absolute;inset:-8px;border-radius:inherit;border:3px solid var(--c);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{opacity:.9;scale:.9}100%{opacity:0;scale:1.5}}
+.hs-name{position:absolute;top:48px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#140b09e0;color:#fff;font:700 12px Rubik;padding:2px 8px;border-radius:8px;pointer-events:none}
+.z-lo .hs-name{display:none}
+.hz-wrap,.rq-wrap,.mine-wrap,.sk-lbl,.sk-pyr{background:none;border:0}
+.hz{display:inline-flex;align-items:center;gap:5px;background:#140b09d9;color:#fff;font:700 11px Rubik;padding:3px 8px 3px 4px;border-radius:999px;white-space:nowrap;transition:transform 3s linear}
+.hz span{width:12px;height:12px;border-radius:50%;background:var(--yel);border:2px solid #fff;box-shadow:0 0 0 4px #ffd23f44}
+.z-lo .hz{font-size:0;gap:0;padding:2px}
+.rq{background:#fff;color:#1a0f0c;font:800 12px Rubik;padding:5px 9px;border-radius:10px;border-bottom:4px solid var(--c);white-space:nowrap;box-shadow:0 3px 10px #0006;cursor:pointer}
+.mine{background:var(--red);color:#fff;font:800 11px Rubik;padding:3px 8px;border-radius:8px;white-space:nowrap;text-align:center}
+.sk-lbl span{font:italic 700 12px Rubik;white-space:nowrap}
+.leaflet-control-attribution{font-size:10px}
+.best{display:grid;gap:8px}
+.bestc{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 14px;text-align:start;min-height:64px}
+.bestc .rank{font:22px 'Lilita One';color:var(--yel);width:18px}
+.bestc b{display:block}
+.pinrow{display:flex;justify-content:space-between;align-items:center;background:#1a0f0c;color:#fff;border-radius:14px;padding:8px 14px;margin-top:12px}
+.pinrow b{font:28px/1 'Lilita One';letter-spacing:6px;color:var(--yel)}
+.pintell{font-size:13px;margin-top:6px;color:#7a5a52}
+.pinin{display:flex;gap:8px;width:100%}.pinin input{flex:1;letter-spacing:3px}
+.vf{color:#5ee0a0}
+.surge{color:var(--yel)}
+.chip.pick{border-color:var(--yel);color:var(--yel)}
+</style>
+<div id="mapwrap" hidden>
+ <div id="mapbox" dir="ltr" data-view="default"></div>
+ <div class="mtop"><label class="msearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="msearch" autocomplete="off" placeholder="Search districts and places"></label><div id="mresults" hidden></div><div id="mtypes"></div><div id="mapnote" hidden><span id="mnote"></span><button id="mnoteX" aria-label="Close">×</button></div></div>
+ <button class="mquick th-satellite" id="mquick" data-mview="satellite"><span>Satellite</span></button>
+ <div class="mctl"><button id="mlayers" aria-label="Layers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button><button id="mloc" aria-label="My location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="mzin" aria-label="Zoom in">+</button><button id="mzout" aria-label="Zoom out">−</button></div>
+ <div id="mlayerpanel" hidden><h4 id="lbType">Map type</h4><div class="mvs"><button class="mv th-default" data-mview="default"><i></i><span class="vt">Default</span></button><button class="mv th-satellite" data-mview="satellite"><i></i><span class="vt">Satellite</span></button><button class="mv th-terrain" data-mview="terrain"><i></i><span class="vt">Terrain</span></button></div><h4 id="lbDet">Map details</h4><div class="ovs"><button class="chip on" data-mov="heat" id="ovHeat">Demand heat</button><button class="chip on" data-mov="live" id="ovLive">Live</button><button class="chip on" data-mov="mine" id="ovMine">My bookings</button></div></div>
+ <div id="msheet" hidden></div>
+</div>
+</main>
+
+<style>
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:var(--deep);border-top:1px solid var(--line);border-radius:26px 26px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 6px 14px;z-index:20}
+nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:13px;padding:8px 0;border-radius:18px;position:relative;min-height:56px}
+nav button.on{color:var(--red);background:var(--panel)}
+nav svg{width:25px;height:25px}
+nav b{position:absolute;top:2px;inset-inline-end:22%;background:var(--red);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;display:grid;place-items:center}
+.sheet label{display:block;font-weight:700;margin:14px 0 6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px;text-align:start;min-height:64px}
+.opt.on{border-color:var(--yel);background:#ffd23f14}
+.opt strong{display:block;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input,select{width:100%;font:16px Rubik;background:var(--panel);color:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:48px}
+.bill{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:12px;font-size:15px}
+.bill b{font-size:20px}.bill .tot{border-top:1px dashed var(--line);padding-top:6px}
+.map{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#2a1a16;aspect-ratio:4/5}
+.map svg{width:100%;height:100%;display:block}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--yel);color:var(--ink);font-weight:800;padding:12px 18px;border-radius:16px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.big{font:44px/1 'Lilita One'}
+/* calendar */
+.ctop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ctop h2{margin:0!important;flex:1;white-space:nowrap}
+.nb{width:44px;height:44px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:20px;font-weight:800}
+.vseg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:3px;margin-bottom:12px}
+.vseg button{flex:1;background:none;font-weight:800;padding:9px 4px;border-radius:11px;min-height:42px}
+.vseg button.on{background:var(--yel);color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.cal em{font-style:normal;color:var(--mut);font-size:12px;font-weight:700;padding-bottom:2px}
+.cal button{background:var(--panel);border:1px solid transparent;border-radius:12px;min-height:52px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700}
+.cal button.today{border-color:var(--yel)}
+.cal button.sel{background:var(--red);box-shadow:0 4px 0 var(--red2)}
+.cal button.past{color:#7d6660}
+.dots{display:flex;gap:3px;height:7px;align-items:center}
+.dots i{width:7px;height:7px;border-radius:50%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:10px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:9px;height:9px;border-radius:50%}
+.tl{display:grid;grid-template-columns:56px 1fr;gap:0 12px}
+.tl .tm{font-weight:800;padding-top:16px;text-align:end;font-size:15px}
+.tl .card{border-inline-start:5px solid var(--c)}
+.wk{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.wk .hd{font-size:12px;font-weight:800;text-align:center;padding:6px 0;border-bottom:1px solid var(--line);background:var(--panel2)}
+.wk .hd.sel{background:var(--red)}
+.wk .hd span{display:block;font-size:16px}
+.wcol{position:relative;height:576px;border-inline-start:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0 31px,#2c1d19 31px 32px)}
+.tcol{position:relative;height:576px;font-size:10px;color:var(--mut)}
+.tcol span{position:absolute;inset-inline-end:3px;transform:translateY(-6px)}
+.ev{position:absolute;inset-inline:2px;border-radius:7px;font-size:11px;font-weight:800;color:var(--ink);padding:2px 3px;overflow:hidden;line-height:1.2;text-align:start}
+.ev.done{opacity:.45}
+.grp{font-weight:800;margin:16px 0 8px;color:var(--yel)}
+.sync{background:linear-gradient(135deg,#26170f,#1d1210);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:6px}
+.gc{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;min-height:44px;text-decoration:none;padding:0 12px;border-radius:12px;background:#ffffff12;color:#fff}
+.gc svg{flex:none}
+</style>
+<nav id="nav"></nav>
+<div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+/*LEAFLET_JS*/
+</script>
+<script>
+/*DATA_JS*/
+</script>
+<script>
+/*MAP_JS*/
+</script>
+<script>
+{
+/*APP_JS*/
+}
+</script>
+</body>
+</html>

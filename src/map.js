@@ -1,0 +1,191 @@
+/* E7gezly map: Leaflet with three Google-style views (Default, Satellite, Terrain),
+   a demand sign on every district, and live layers. When tile imagery cannot load
+   (the claude.ai preview blocks outside images) it falls back to an offline sketch
+   of Cairo drawn as vectors, so the map always works. */
+window.E7Map = (function () {
+  const D = window.E7DATA;
+  let A, map, tiles = null, tileOverlay = null, online = false, sketchMode = false, sketch = null;
+  let noteClosed = false, hsLayer, heatLayer, liveLayer, mineLayer, reqLayer, meLayer, sel = null, walk = null;
+  const st = { view: 'default', heat: true, live: true, mine: true, type: 'all' };
+  const TILE = {
+    default: { u: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', a: '&copy; OpenStreetMap contributors &copy; CARTO', o: { subdomains: 'abcd', maxZoom: 19 } },
+    satellite: { u: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', a: 'Imagery &copy; Esri, Maxar, Earthstar Geographics', o: { maxZoom: 19 },
+      labels: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}' },
+    terrain: { u: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', a: 'Map &copy; Esri, HERE, Garmin, OpenStreetMap contributors', o: { maxZoom: 19 } }
+  };
+  const total = h => Object.values(h.d).reduce((a, b) => a + b, 0);
+  const top = h => Object.entries(h.d).sort((a, b) => b[1] - a[1])[0][0];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const km = (a, b) => map.distance(a, b) / 1000;
+
+  function init(api) {
+    A = api;
+    map = L.map('mapbox', { zoomControl: false, attributionControl: true, minZoom: 9, maxZoom: 18, worldCopyJump: false })
+      .setView(D.center, D.zoom);
+    map.attributionControl.setPrefix('');
+    hsLayer = L.layerGroup().addTo(map); heatLayer = L.layerGroup().addTo(map);
+    liveLayer = L.layerGroup().addTo(map); mineLayer = L.layerGroup().addTo(map); reqLayer = L.layerGroup().addTo(map); meLayer = L.layerGroup().addTo(map);
+    map.on('zoomend', zoomClass); zoomClass();
+    map.on('click', () => closeSheet());
+    setView('default', true);
+    bindUI();
+    refresh();
+  }
+  function zoomClass() { const z = map.getZoom(); const el = document.getElementById('mapbox'); el.classList.toggle('z-lo', z < 12); el.classList.toggle('z-hi', z >= 14); }
+
+  /* ---------- base views ---------- */
+  function setView(v, first) {
+    st.view = v;
+    document.getElementById('mapbox').dataset.view = v;
+    if (sketchMode) { drawSketch(); paintViewButtons(); return; }
+    if (tiles) map.removeLayer(tiles); if (tileOverlay) { map.removeLayer(tileOverlay); tileOverlay = null; }
+    const T = TILE[v]; let fails = 0;
+    tiles = L.tileLayer(T.u, Object.assign({ attribution: T.a, detectRetina: true, crossOrigin: false }, T.o)).addTo(map);
+    tiles.bringToBack();
+    if (T.labels) tileOverlay = L.tileLayer(T.labels, { maxZoom: 19, pane: 'overlayPane', opacity: .9 }).addTo(map);
+    tiles.on('tileload', () => { online = true; });
+    tiles.on('tileerror', () => { fails++; if (!online && fails >= 4) goSketch(); });
+    if (first) setTimeout(() => { if (!online) goSketch(); }, 4000);
+    paintViewButtons();
+  }
+  function goSketch() {
+    if (sketchMode) return; sketchMode = true;
+    if (tiles) { map.removeLayer(tiles); tiles = null; } if (tileOverlay) { map.removeLayer(tileOverlay); tileOverlay = null; }
+    map.setMaxZoom(16);
+    map.attributionControl.addAttribution('Offline sketch: simplified geometry');
+    if (!noteClosed) document.getElementById('mapnote').hidden = false;
+    drawSketch();
+  }
+  function drawSketch() {
+    if (sketch) map.removeLayer(sketch);
+    const S = D.sketch, v = st.view;
+    const P = {
+      default: { river: '#9fd0f5', island: '#e9f3dc', road: '#ffffff', casing: '#d8cfc0', ring: '#f7c86b', hill: null, label: '#5b4a3f' },
+      satellite: { river: '#1f3d52', island: '#3f5a2f', road: '#d8cfa6', casing: '#3a3226', ring: '#e6d28c', hill: null, label: '#fff' },
+      terrain: { river: '#8fc3e3', island: '#cfe3b5', road: '#f0b27a', casing: '#c9b79a', ring: '#e58f4a', hill: '#b99d72', label: '#4d3b2a' }
+    }[v];
+    sketch = L.layerGroup();
+    if (P.hill) S.hills.forEach(h => h.r.forEach((r, i) => L.circle(h.c, { radius: r, color: P.hill, weight: 1, fillColor: P.hill, fillOpacity: .12 + i * .05, interactive: false }).addTo(sketch)));
+    if (v === 'satellite') S.hills.forEach(h => L.circle(h.c, { radius: h.r[0], stroke: false, fillColor: '#8a7652', fillOpacity: .35, interactive: false }).addTo(sketch));
+    S.roads.forEach(r => {
+      L.polyline(r.p, { color: P.casing, weight: r.n === 'Ring Road' ? 9 : 7, opacity: .9, interactive: false }).addTo(sketch);
+      L.polyline(r.p, { color: r.n === 'Ring Road' ? P.ring : P.road, weight: r.n === 'Ring Road' ? 5 : 3.5, interactive: false }).addTo(sketch);
+    });
+    L.polyline(S.nile, { color: P.river, weight: 16, lineCap: 'round', interactive: false }).addTo(sketch);
+    L.polyline(S.nileWest, { color: P.river, weight: 7, interactive: false }).addTo(sketch);
+    S.islands.forEach(p => L.polygon(p, { color: P.river, weight: 1, fillColor: P.island, fillOpacity: 1, interactive: false }).addTo(sketch));
+    L.marker(S.pyramids, { interactive: false, icon: L.divIcon({ className: 'sk-pyr', html: '<svg viewBox="0 0 40 24" width="40" height="24"><path d="M2 22 14 4l12 18zM18 22 28 8l10 14z" fill="#e0b25c" stroke="#7a5a26"/></svg>', iconSize: [40, 24], iconAnchor: [20, 22] }) }).addTo(sketch);
+    [['Nile', [30.0, 31.232]], ['Ring Road', [30.136, 31.28]], ['Mokattam', [30.012, 31.30]]].forEach(([n, ll]) =>
+      L.marker(ll, { interactive: false, icon: L.divIcon({ className: 'sk-lbl', html: `<span style="color:${P.label}">${n}</span>`, iconSize: [90, 16], iconAnchor: [45, 8] }) }).addTo(sketch));
+    sketch.addTo(map);
+    sketch.eachLayer(l => l.bringToBack && l.bringToBack());
+  }
+
+  /* ---------- demand signs ---------- */
+  function sizeFor(n) { return n >= 150 ? 3 : n >= 100 ? 2 : 1; }
+  function drawHotspots() {
+    hsLayer.clearLayers(); heatLayer.clearLayers();
+    D.hotspots.forEach(h => {
+      const ty = st.type === 'all' ? top(h) : st.type; const n = st.type === 'all' ? total(h) : h.d[ty];
+      const lvl = st.type === 'all' ? sizeFor(n) : (n >= 50 ? 3 : n >= 25 ? 2 : 1);
+      const c = A.color(ty);
+      const html = `<div class="hs lv${lvl}" style="--c:${c}"><b>${A.letter(ty)}</b><i>${h.d[ty]}</i></div><span class="hs-name">${esc(A.name(h))}</span>`;
+      const m = L.marker(h.ll, { icon: L.divIcon({ className: 'hs-wrap', html, iconSize: [44, 44], iconAnchor: [22, 22] }), keyboard: true, title: A.name(h) + ': ' + A.typeName(ty) });
+      m.on('click', e => { L.DomEvent.stopPropagation(e); openSheet(h); });
+      m.addTo(hsLayer);
+      if (st.heat) L.circle(h.ll, { radius: 300 + n * 14, stroke: false, fillColor: c, fillOpacity: .22, interactive: false }).addTo(heatLayer);
+    });
+  }
+  function drawLive() {
+    liveLayer.clearLayers(); reqLayer.clearLayers(); mineLayer.clearLayers();
+    const role = A.role();
+    if (st.live && role === 'req') D.hagezeen.forEach(g => {
+      L.marker(g.ll, { icon: L.divIcon({ className: 'hz-wrap', html: `<div class="hz"><span></span>${esc(g.n)} ★${g.r}</div>`, iconSize: [90, 26], iconAnchor: [9, 13] }), interactive: false }).addTo(liveLayer);
+    });
+    if (st.live && role === 'hag') A.open().forEach(o => {
+      const ll = A.where(o); if (!ll) return;
+      const m = L.marker(ll, { icon: L.divIcon({ className: 'rq-wrap', html: `<div class="rq" style="--c:${A.color(o.type)}">${A.letter(o.type)} · ${o.base} ${A.t('egp')}</div>`, iconSize: [96, 30], iconAnchor: [48, 30] }) });
+      m.on('click', e => { L.DomEvent.stopPropagation(e); A.focusJob(o.id); });
+      m.addTo(reqLayer);
+    });
+    if (st.mine) A.mine().forEach(h => {
+      const ll = A.where(h); if (!ll) return;
+      L.marker(ll, { icon: L.divIcon({ className: 'mine-wrap', html: `<div class="mine">${A.t('mineShort')} · ${esc(h.from)}</div>`, iconSize: [90, 28], iconAnchor: [45, -14] }), interactive: false }).addTo(mineLayer);
+    });
+  }
+  function startWalk() {
+    stopWalk();
+    walk = setInterval(() => { D.hagezeen.forEach(g => { g.ll = [g.ll[0] + (Math.random() - .5) * .0016, g.ll[1] + (Math.random() - .5) * .0016]; }); drawLive(); }, 3500);
+  }
+  function stopWalk() { if (walk) clearInterval(walk); walk = null; }
+
+  /* ---------- sheet ---------- */
+  function openSheet(h) {
+    sel = h; const tt = total(h), tp = top(h), mx = Math.max(...Object.values(h.d));
+    const near = D.hagezeen.filter(g => km(g.ll, h.ll) < 3).length;
+    const bars = Object.entries(h.d).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+      `<div class="bar"><span>${A.typeName(k)}</span><div><i style="width:${Math.round(v / mx * 100)}%;background:${A.color(k)}"></i></div><b>${v}</b></div>`).join('');
+    const role = A.role();
+    document.getElementById('msheet').innerHTML = `<button class="x" id="mclose" aria-label="Close">×</button>
+      <div class="row"><div class="ic" style="background:${A.color(tp)}">${A.letter(tp)}</div><div class="grow"><strong style="font-size:19px">${esc(A.name(h))}</strong>
+      <div class="mut">${A.t('mostReq')}: <b style="color:#fff">${A.typeName(tp)}</b></div></div></div>
+      <div class="kpis"><div><b>${tt}</b><span>${A.t('req7')}</span></div><div><b>${h.wait}′</b><span>${A.t('avgHold')}</span></div><div><b>${near}</b><span>${A.t('hzNear')}</span></div></div>
+      ${bars}
+      <p class="mut" style="margin:8px 0 0">${A.t('venues')}: ${h.venues.map(esc).join(' · ')}</p>
+      <div class="acts">${role === 'req' ? `<button class="btn y" data-here="${h.id}">${A.t('reqHere')}</button>` : `<button class="btn y" data-earnhere="${h.id}">${A.t('jobsHere')}</button>`}
+      <a class="gc" href="https://www.google.com/maps/dir/?api=1&destination=${h.ll[0]},${h.ll[1]}" target="_blank" rel="noopener">${A.t('directions')}</a></div>
+      <p class="mut" style="font-size:12px;margin:8px 0 0">${A.t('sampleDemand')}</p>`;
+    document.getElementById('msheet').hidden = false;
+    document.getElementById('mclose').onclick = closeSheet;
+    map.flyTo(h.ll, Math.max(map.getZoom(), 13), { duration: .6 });
+  }
+  function closeSheet() { const s = document.getElementById('msheet'); if (s) s.hidden = true; sel = null; }
+
+  /* ---------- controls ---------- */
+  function paintViewButtons() {
+    document.querySelectorAll('[data-mview]').forEach(b => b.classList.toggle('on', b.dataset.mview === st.view));
+    const nxt = st.view === 'default' ? 'satellite' : 'default';
+    const q = document.getElementById('mquick'); if (q) { q.dataset.mview = nxt; q.querySelector('span').textContent = A.t(nxt === 'default' ? 'vDefault' : 'vSatellite'); q.className = 'mquick th-' + nxt; }
+  }
+  function bindUI() {
+    const wrap = document.getElementById('mapwrap');
+    wrap.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.mview) { setView(b.dataset.mview); closeLayers(); return; }
+      if (b.id === 'mnoteX') { document.getElementById('mapnote').hidden = true; noteClosed = true; return; }
+      if (b.id === 'mlayers') { const p = document.getElementById('mlayerpanel'); p.hidden = !p.hidden; return; }
+      if (b.id === 'mzin') return map.zoomIn(); if (b.id === 'mzout') return map.zoomOut();
+      if (b.id === 'mloc') return locate();
+      if (b.dataset.mov) { st[b.dataset.mov] = !st[b.dataset.mov]; b.classList.toggle('on', st[b.dataset.mov]); refresh(); return; }
+      if (b.dataset.mtype) { st.type = b.dataset.mtype; document.querySelectorAll('[data-mtype]').forEach(x => x.classList.toggle('on', x === b)); drawHotspots(); return; }
+      if (b.dataset.here) { const h = D.hotspots.find(x => x.id === b.dataset.here); A.requestHere(h, top(h)); return; }
+      if (b.dataset.earnhere) { const h = D.hotspots.find(x => x.id === b.dataset.earnhere); A.earnHere(h); return; }
+      if (b.dataset.hsgo) { const h = D.hotspots.find(x => x.id === b.dataset.hsgo); document.getElementById('msearch').value = ''; document.getElementById('mresults').hidden = true; openSheet(h); return; }
+    });
+    const inp = document.getElementById('msearch');
+    inp.addEventListener('input', () => {
+      const q = inp.value.trim().toLowerCase(); const r = document.getElementById('mresults');
+      if (!q) { r.hidden = true; return; }
+      const hits = D.hotspots.filter(h => (h.en + ' ' + h.ar + ' ' + h.venues.join(' ')).toLowerCase().includes(q)).slice(0, 6);
+      r.innerHTML = hits.map(h => `<button data-hsgo="${h.id}"><b>${esc(A.name(h))}</b><span>${esc(h.venues[0])}</span></button>`).join('') || `<p>${A.t('noMatch')}</p>`;
+      r.hidden = false;
+    });
+  }
+  function closeLayers() { document.getElementById('mlayerpanel').hidden = true; }
+  function locate() {
+    if (!navigator.geolocation) return A.toast(A.t('noLoc'));
+    navigator.geolocation.getCurrentPosition(p => {
+      const ll = [p.coords.latitude, p.coords.longitude]; meLayer.clearLayers();
+      L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#2f80ff', fillOpacity: 1 }).addTo(meLayer);
+      L.circle(ll, { radius: p.coords.accuracy, stroke: false, fillColor: '#2f80ff', fillOpacity: .15 }).addTo(meLayer);
+      map.flyTo(ll, 15);
+    }, () => { A.toast(A.t('noLoc')); map.flyTo(D.center, D.zoom); }, { timeout: 6000 });
+  }
+
+  function refresh() { if (!map) return; drawHotspots(); drawLive(); }
+  function show() { if (!map) return; setTimeout(() => { map.invalidateSize(); }, 30); if (A.role() === 'req') startWalk(); else stopWalk(); refresh(); }
+  function hide() { stopWalk(); closeSheet(); }
+  function hotspots() { return D.hotspots.slice().sort((a, b) => total(b) - total(a)); }
+  function focus(h) { openSheet(h); }
+  return { init, show, hide, refresh, hotspots, total, top, focus, state: st };
+})();
