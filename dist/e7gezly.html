@@ -818,6 +818,9 @@ body.onmap main{padding-bottom:0}
 .vf{color:#5ee0a0}
 .surge{color:var(--yel)}
 .chip.pick{border-color:var(--yel);color:var(--yel)}
+#mlivebar{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:#140b09e6;color:#fff;font:700 12.5px Rubik;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px #0005}
+#mlivebar:empty{display:none}#mlivebar .dot{width:9px;height:9px;border-radius:50%;background:#9a8a84}#mlivebar .dot.on{background:#3ddc84;box-shadow:0 0 0 4px #3ddc8444}
+.hs.lv0{scale:.62}.hs.est{opacity:.55;filter:saturate(.6)}.hs.est i{background:#5a4a46}
 .pl-wrap{background:none;border:0}
 .pl{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--c);display:grid;place-items:center;font:13px/1 'Lilita One';color:#1a0f0c;box-shadow:0 2px 6px #0006;cursor:pointer}
 .pl-name{position:absolute;top:28px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffffff0;color:#1a0f0c;font:700 11px Rubik;padding:1px 6px;border-radius:6px;pointer-events:none;box-shadow:0 1px 4px #0004}
@@ -831,7 +834,7 @@ body.onmap main{padding-bottom:0}
 </style>
 <div id="mapwrap" hidden>
  <div id="mapbox" dir="ltr" data-view="default"></div>
- <div class="mtop"><label class="msearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="msearch" autocomplete="off" placeholder="Search districts and places"></label><div id="mresults" hidden></div><div id="mtypes"></div><div id="mapnote" hidden><span><span id="mnote"></span> <a id="mlive" href="https://michaelhenr.github.io/E7gezly/" target="_blank" rel="noopener" hidden>Open the live map</a></span><button id="mnoteX" aria-label="Close">×</button></div></div>
+ <div class="mtop"><label class="msearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="msearch" autocomplete="off" placeholder="Search districts and places"></label><div id="mresults" hidden></div><div id="mtypes"></div><div id="mlivebar"></div><div id="mapnote" hidden><span><span id="mnote"></span> <a id="mlive" href="https://michaelhenr.github.io/E7gezly/" target="_blank" rel="noopener" hidden>Open the live map</a></span><button id="mnoteX" aria-label="Close">×</button></div></div>
  <button class="mquick th-satellite" id="mquick" data-mview="satellite"><span>Satellite</span></button>
  <div class="mctl"><button id="mgm" aria-label="Open in Google Maps" title="Open in Google Maps"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#ea4335"/><circle cx="12" cy="10" r="2.8" fill="#fff"/></svg></button><button id="mlayers" aria-label="Layers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button><button id="mloc" aria-label="My location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="mzin" aria-label="Zoom in">+</button><button id="mzout" aria-label="Zoom out">−</button></div>
  <div id="mlayerpanel" hidden><h4 id="lbType">Map type</h4><div class="mvs"><button class="mv th-default" data-mview="default"><i></i><span class="vt">Default</span></button><button class="mv th-satellite" data-mview="satellite"><i></i><span class="vt">Satellite</span></button><button class="mv th-terrain" data-mview="terrain"><i></i><span class="vt">Terrain</span></button></div><h4 id="lbDet">Map details</h4><div class="ovs"><button class="chip on" data-mov="heat" id="ovHeat">Demand heat</button><button class="chip on" data-mov="live" id="ovLive">Live</button><button class="chip on" data-mov="places" id="ovPlaces">Places</button><button class="chip on" data-mov="mine" id="ovMine">My bookings</button></div></div>
@@ -969,6 +972,46 @@ window.E7DATA = {
 
 </script>
 <script>
+/* E7gezly live counts: every request made in the app is saved anonymously to Firestore
+   (type, district, place name, day, server time; nothing personal) and the map shows the
+   real number of requests per district and type over the last 7 days.
+   Uses the Firestore REST API, so no SDK is needed. If Firestore can't be reached
+   (offline, or inside the claude.ai preview), the app counts this device's requests instead. */
+window.E7Live = (function () {
+  const P = 'e7gezly-d67d1', KEY = 'AIzaSyAzCiPVwu3_z9MyIC9qPwcNaXa7EiTc3rQ';
+  const BASE = `https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents`;
+  const st = { ok: false, tried: false, counts: {}, total: 0, at: null, err: null };
+  const subs = [];
+  const emit = () => subs.forEach(f => { try { f(st); } catch (e) {} });
+
+  async function refresh() {
+    const since = new Date(Date.now() - 7 * 864e5).toISOString();
+    const body = { structuredQuery: { from: [{ collectionId: 'requests' }], select: { fields: [{ fieldPath: 'type' }, { fieldPath: 'hs' }] },
+      where: { fieldFilter: { field: { fieldPath: 'ts' }, op: 'GREATER_THAN_OR_EQUAL', value: { timestampValue: since } } }, limit: 10000 } };
+    try {
+      const r = await fetch(`${BASE}:runQuery?key=${KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rows = await r.json(); const c = {}; let n = 0;
+      rows.forEach(x => { const f = x.document && x.document.fields; if (!f || !f.hs || !f.type) return; const hs = f.hs.stringValue, ty = f.type.stringValue;
+        (c[hs] = c[hs] || {})[ty] = (c[hs][ty] || 0) + 1; n++; });
+      Object.assign(st, { ok: true, counts: c, total: n, at: new Date(), err: null });
+    } catch (e) { st.ok = false; st.err = String(e.message || e); }
+    st.tried = true; emit(); return st;
+  }
+  async function add(req) {
+    const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).replace(/[^a-zA-Z0-9]/g, '').slice(0, 30);
+    const name = `projects/${P}/databases/(default)/documents/requests/${id}`;
+    const body = { writes: [{ update: { name, fields: { type: { stringValue: req.type }, hs: { stringValue: String(req.hs || 'other').slice(0, 40) },
+      place: { stringValue: String(req.place || '').slice(0, 120) }, day: { stringValue: req.day } } },
+      updateTransforms: [{ fieldPath: 'ts', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] };
+    try { const r = await fetch(`${BASE}:commit?key=${KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.ok; }
+    catch (e) { return false; }
+  }
+  return { refresh, add, state: st, on: f => subs.push(f) };
+})();
+
+</script>
+<script>
 /* E7gezly map: Leaflet with three Google-style views (Default, Satellite, Terrain),
    a demand sign on every district, and live layers. When tile imagery cannot load
    (the claude.ai preview blocks outside images) it falls back to an offline sketch
@@ -1054,18 +1097,21 @@ window.E7Map = (function () {
   }
 
   /* ---------- demand signs ---------- */
-  function sizeFor(n) { return n >= 150 ? 3 : n >= 100 ? 2 : 1; }
+  function liveTotal(h) { const c = A.live().counts[h.id] || {}; return Object.values(c).reduce((a, b) => a + b, 0); }
   function drawHotspots() {
     hsLayer.clearLayers(); heatLayer.clearLayers();
+    const LV = A.live(); const mx = Math.max(1, ...D.hotspots.map(h => liveTotal(h)));
     D.hotspots.forEach(h => {
-      const ty = st.type === 'all' ? top(h) : st.type; const n = st.type === 'all' ? total(h) : h.d[ty];
-      const lvl = st.type === 'all' ? sizeFor(n) : (n >= 50 ? 3 : n >= 25 ? 2 : 1);
+      const lc = LV.counts[h.id] || {}; const lt = liveTotal(h);
+      const ty = st.type !== 'all' ? st.type : (lt ? Object.entries(lc).sort((a, b) => b[1] - a[1])[0][0] : top(h));
+      const n = st.type === 'all' ? lt : (lc[ty] || 0);
+      const lvl = n === 0 ? 0 : n / mx > .66 ? 3 : n / mx > .33 ? 2 : 1;
       const c = A.color(ty);
-      const html = `<div class="hs lv${lvl}" style="--c:${c}"><b>${A.letter(ty)}</b><i>${h.d[ty]}</i></div><span class="hs-name">${esc(A.name(h))}</span>`;
+      const html = `<div class="hs lv${lvl} ${n ? '' : 'est'}" style="--c:${c}"><b>${A.letter(ty)}</b><i>${n}</i></div><span class="hs-name">${esc(A.name(h))}</span>`;
       const m = L.marker(h.ll, { icon: L.divIcon({ className: 'hs-wrap', html, iconSize: [44, 44], iconAnchor: [22, 22] }), keyboard: true, title: A.name(h) + ': ' + A.typeName(ty) });
       m.on('click', e => { L.DomEvent.stopPropagation(e); openSheet(h); });
       m.addTo(hsLayer);
-      if (st.heat) L.circle(h.ll, { radius: 300 + n * 14, stroke: false, fillColor: c, fillOpacity: .22, interactive: false }).addTo(heatLayer);
+      if (st.heat && n) L.circle(h.ll, { radius: 500 + n / mx * 2500, stroke: false, fillColor: c, fillOpacity: .22, interactive: false }).addTo(heatLayer);
     });
   }
   const PL = () => D.places || [];
@@ -1098,7 +1144,7 @@ window.E7Map = (function () {
     document.getElementById('msheet').innerHTML = `<button class="x" id="mclose" aria-label="Close">×</button>
       <div class="row"><div class="ic" style="background:${A.color(p.type)}">${A.letter(p.type)}</div><div class="grow"><strong style="font-size:19px">${esc(A.pname(p))}</strong>
       <div class="mut">${A.typeName(p.type)} · ${esc(A.name(h))}</div></div></div>
-      <div class="kpis"><div><b>${h.d[p.type]}</b><span>${A.t('req7area')}</span></div><div><b>~${wait}′</b><span>${A.t('estHold')}</span></div><div><b>${D.hagezeen.filter(g => km(g.ll, p.ll) < 3).length}</b><span>${A.t('hzNear')}</span></div></div>
+      <div class="kpis"><div><b>${(A.live().counts[h.id] || {})[p.type] || 0}</b><span>${A.t(A.live().ok ? 'live7type' : 'local7')}</span></div><div><b>~${wait}′</b><span>${A.t('estHold')}</span></div><div><b>${D.hagezeen.filter(g => km(g.ll, p.ll) < 3).length}</b><span>${A.t('hzNear')}</span></div></div>
       ${embed(p.en + ', Cairo', 16)}
       <div class="acts">${role === 'req' ? `<button class="btn y" data-placehere="${esc(p.id)}">${A.t('holdHere')}</button>` : `<button class="btn y" data-earnhere="${h.id}">${A.t('jobsHere')}</button>`}</div>
       ${gLinks(p.en, p.ll)}
@@ -1132,21 +1178,21 @@ window.E7Map = (function () {
 
   /* ---------- sheet ---------- */
   function openSheet(h) {
-    sel = h; const tt = total(h), tp = top(h), mx = Math.max(...Object.values(h.d));
+    sel = h; const LV = A.live(), lc = LV.counts[h.id] || {}, tt = liveTotal(h), tp = top(h), mx = Math.max(1, ...Object.values(lc));
     const nNear = D.hagezeen.filter(g => km(g.ll, h.ll) < 3).length;
-    const bars = Object.entries(h.d).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+    const bars = Object.keys(h.d).map(k => [k, lc[k] || 0]).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
       `<div class="bar"><span>${A.typeName(k)}</span><div><i style="width:${Math.round(v / mx * 100)}%;background:${A.color(k)}"></i></div><b>${v}</b></div>`).join('');
     const role = A.role();
     document.getElementById('msheet').innerHTML = `<button class="x" id="mclose" aria-label="Close">×</button>
       <div class="row"><div class="ic" style="background:${A.color(tp)}">${A.letter(tp)}</div><div class="grow"><strong style="font-size:19px">${esc(A.name(h))}</strong>
-      <div class="mut">${A.t('mostReq')}: <b style="color:#fff">${A.typeName(tp)}</b></div></div></div>
-      <div class="kpis"><div><b>${tt}</b><span>${A.t('req7')}</span></div><div><b>${h.wait}′</b><span>${A.t('avgHold')}</span></div><div><b>${nNear}</b><span>${A.t('hzNear')}</span></div></div>
+      <div class="mut">${A.t('typical')}: <b style="color:#fff">${A.typeName(tp)}</b></div></div></div>
+      <div class="kpis"><div><b>${tt}</b><span>${A.t(LV.ok ? 'live7' : 'local7')}</span></div><div><b>${h.wait}′</b><span>${A.t('avgHold')}</span></div><div><b>${nNear}</b><span>${A.t('hzNear')}</span></div></div>
       ${bars}
       ${(() => { const ps = near(h.ll, PL(), 3.5).slice(0, 6); return ps.length ? `<h4 class="sh4">${A.t('realPlaces')}</h4><div class="plist">${ps.map(p => `<button data-plgo="${esc(p.id)}"><i style="background:${A.color(p.type)}">${A.letter(p.type)}</i><span>${esc(A.pname(p))}</span></button>`).join('')}</div>` : `<p class="mut" style="margin:8px 0 0">${A.t('venues')}: ${h.venues.map(esc).join(' · ')}</p>`; })()}
       ${embed(h.en + ', Cairo, Egypt', 14)}
       <div class="acts">${role === 'req' ? `<button class="btn y" data-here="${h.id}">${A.t('reqHere')}</button>` : `<button class="btn y" data-earnhere="${h.id}">${A.t('jobsHere')}</button>`}
 </div>${gLinks(h.en + ', Cairo', h.ll)}
-      <p class="mut" style="font-size:12px;margin:8px 0 0">${A.t('sampleDemand')}</p>`;
+      <p class="mut" style="font-size:12px;margin:8px 0 0">${A.t(LV.ok ? 'liveNote' : 'localNote')}</p>`;
     document.getElementById('msheet').hidden = false;
     document.getElementById('mclose').onclick = closeSheet;
     map.flyTo(h.ll, Math.max(map.getZoom(), 13), { duration: .6 });
@@ -1198,12 +1244,13 @@ window.E7Map = (function () {
     }, () => { A.toast(A.t('noLoc')); map.flyTo(D.center, D.zoom); }, { timeout: 6000 });
   }
 
-  function refresh() { if (!map) return; drawHotspots(); drawPlaces(); drawLive(); }
+  function liveBar() { const b = document.getElementById('mlivebar'); if (!b) return; const LV = A.live(); b.innerHTML = `<i class="dot ${LV.ok ? 'on' : ''}"></i>${esc(LV.ok ? A.t('liveBar', { n: LV.total, t: LV.at ? LV.at.toTimeString().slice(0, 5) : '' }) : A.t('localBar', { n: LV.total }))}`; }
+  function refresh() { if (!map) return; drawHotspots(); drawPlaces(); drawLive(); liveBar(); }
   function show() { if (!map) return; setTimeout(() => { map.invalidateSize(); }, 30); if (A.role() === 'req') startWalk(); else stopWalk(); refresh(); }
   function hide() { stopWalk(); closeSheet(); }
-  function hotspots() { return D.hotspots.slice().sort((a, b) => total(b) - total(a)); }
+  function hotspots() { const any = D.hotspots.some(h => liveTotal(h)); return D.hotspots.slice().sort((a, b) => any ? liveTotal(b) - liveTotal(a) : total(b) - total(a)); }
   function focus(h) { openSheet(h); }
-  return { init, show, hide, refresh, hotspots, total, top, focus, state: st };
+  return { init, show, hide, refresh, hotspots, total, top, focus, liveTotal, state: st };
 })();
 
 </script>
@@ -1252,6 +1299,9 @@ surge:['Busy area (+{p}%)','منطقة زحمة (+{p}%)'],surgeNote:['Busy areas
 bestEarn:['Best places to earn now','أحسن أماكن للشغل دلوقتي'],openMap:['Open map','افتح الخريطة'],verified:['ID verified','هوية متأكدة'],holdsN:['{n} holds','{n} حجز'],pickMap:['Pick on map','اختار من الخريطة'],
 openGM:['Google Maps','خرائط جوجل'],streetView:['Street View','التجوّل الافتراضي'],req7area:['requests here, 7 days','طلب هنا في 7 أيام'],estHold:['est. hold','الحجز المتوقع'],holdHere:['Hold a place here','احجز مكان هنا'],placeSrc:['Place from OpenStreetMap. Demand and wait are sample estimates.','المكان من OpenStreetMap. الطلب والانتظار تقديرات تجريبية.'],realPlaces:['Real places here','أماكن حقيقية هنا'],ovPlaces:['Places','الأماكن'],liveMap:['Open the live map','افتح الخريطة الحية'],
 share:['Share on WhatsApp','شارك على واتساب'],shareTxt:['My E7gezly hold: {p}, {d} at {t}. Hagez: {h}.','حجزي على احجزلي: {p}، {d} الساعة {t}. الحاجز: {h}.'],nav:['Directions','الاتجاهات'],
+typical:['Usually busiest for','الأكثر طلباً عادةً'],live7:['live requests, 7 days','طلب حقيقي في 7 أيام'],live7type:['live requests here, 7 days','طلب حقيقي هنا في 7 أيام'],local7:['requests on this device','طلب على الجهاز ده'],
+liveNote:['Live counts from every E7gezly user in the last 7 days.','أرقام حقيقية من كل مستخدمي احجزلي في آخر 7 أيام.'],localNote:["Live counts can't load here, so these are this device's requests.",'الأرقام الحية مش بتفتح هنا، فدي طلبات الجهاز ده.'],
+liveBar:['Live: {n} requests in 7 days · {t}','مباشر: {n} طلب في 7 أيام · {t}'],localBar:['This device: {n} requests','الجهاز ده: {n} طلب'],
 dl:[['Sa','Su','Mo','Tu','We','Th','Fr'],['سبت','حد','اتنين','تلات','أربع','خميس','جمعة']]
 };
 const TYPES={parking:{i:'P',rate:40,c:'var(--cP)'},table:{i:'T',rate:60,c:'var(--cT)'},hospital:{i:'+',rate:80,c:'var(--cH)'},line:{i:'L',rate:70,c:'var(--cL)'},gov:{i:'G',rate:60,c:'var(--cG)'}};
@@ -1372,7 +1422,7 @@ function vReq(){const d=draft;const s=d.step;const b=bill(d);
 
 /* hagez */
 function vHomeHag(){return `<section class="hero"><p class="ar">احجزلي</p><p class="lead">${t('leadHag')}</p><div class="stack"><button class="btn w" data-role="req">${t('ctaNeed')}</button></div></section>
- <div class="sec"><h2>${t('bestEarn')}</h2><div class="best">${E7Map.hotspots().slice(0,4).map((h,i)=>{const tp=E7Map.top(h);return `<button class="bestc" data-hsfocus="${h.id}"><span class="rank">${i+1}</span>${icon(tp)}<span class="grow"><b>${esc(AR()?h.ar:h.en)}</b><span class="mut">${tn(tp)} · ${hsTotal(h)} ${t('req7')}</span></span></button>`}).join('')}</div></div>
+ <div class="sec"><h2>${t('bestEarn')}</h2><div class="best">${E7Map.hotspots().slice(0,4).map((h,i)=>{const tp=E7Map.top(h);return `<button class="bestc" data-hsfocus="${h.id}"><span class="rank">${i+1}</span>${icon(tp)}<span class="grow"><b>${esc(AR()?h.ar:h.en)}</b><span class="mut">${tn(tp)} · ${E7Map.liveTotal(h)} ${t(liveState().ok?'live7':'local7')}</span></span></button>`}).join('')}</div></div>
  <div class="sec"><h2>${t('nearby')}</h2>${S.open.map(o=>{const busy=S.jobs.some(j=>j.st<4&&ov(o,j));return `<div class="card"><div class="row">${icon(o.type)}<div class="grow"><strong>${esc(o.place)}</strong><div class="mut">${tn(o.type)} · ${t('forW',{n:esc(o.who)})} · ${dayLabel(o.day)} · ${o.from} → ${o.arrive}</div></div><span class="pill">${o.base} ${t('egp')}</span></div><div class="acts"><button class="btn y" data-act="accept" data-id="${o.id}">${t('accept')}</button><span class="mut">${t(o.pay==='Visa'?'visa':'cash')}</span>${busy?`<span class="pill x">${t('conflict')}</span>`:''}</div></div>`}).join('')||`<div class="empty">${t('noOpen')}</div>`}</div>`}
 function vHolding(){const mine=S.jobs.filter(j=>j.st<4);return `<div class="sec"><h2>${t('placesHolding')}</h2>${mine.map(j=>`<div class="card"><div class="row">${icon(j.type)}<div class="grow"><strong>${esc(j.place)}</strong><div class="mut">${t('forW',{n:esc(j.who)})} · ${dayLabel(j.day)} · ${j.from} → ${j.arrive} · ${j.base} ${t('egp')} ${t(j.pay==='Visa'?'visa':'cash')}</div></div><span class="pill ${j.st>=2?'g':''}">${flow(j.st)}</span></div><div class="acts">${j.st===1?`<button class="btn y" data-act="checkin" data-id="${j.id}">${t('imHere')}</button>`:''}${j.st===2?`<div class="pinin"><input id="pin-${j.id}" inputmode="numeric" maxlength="4" placeholder="${esc(t('enterPin',{n:j.who}))}" aria-label="${esc(t('enterPin',{n:j.who}))}"><button class="btn y" data-act="handover" data-id="${j.id}">${t('handOver')}</button></div><span class="mut">${t('demoPin',{p:esc(j.pin)})}</span>`:''}${j.st===3?`<span class="mut">${t('waitPay')}</span>`:''}${j.st<3?gcBtn(j):''}</div></div>`).join('')||`<div class="empty">${t('acceptFirst')}</div>`}</div>`}
 
@@ -1420,6 +1470,7 @@ function submit(){const d=draft;const n=d.rep==='once'?1:d.count;const sid=n>1?'
  const made=days.map(day=>mk(S.seq++,d.type,d.place||tn(d.type),day,d.from,d.arrive,d.pay,null,0,{series:sid,remind:d.remind,hs:d.hs||(hsFind(d)||{}).id||null}));
  S.holds.unshift(...made);const place=made[0].place;
  if(!S.saved.some(x=>x.p===place)&&d.place){S.saved.unshift({p:place,type:d.type,hs:d.hs});S.saved=S.saved.slice(0,5)}
+ made.forEach(h=>{h.created=Date.now()});Promise.all(made.map(h=>E7Live.add({type:h.type,hs:h.hs||'other',place:h.place,day:h.day}))).then(()=>E7Live.refresh());
  draft=freshDraft();S.tab='home';toast(t('tSent'));render();
  setTimeout(()=>{const m=HAGEZ[Math.floor(Math.random()*HAGEZ.length)];made.forEach(h=>{if(!S.holds.includes(h))return;h.hagez=m.n;h.rate=m.r;h.st=1});
   note(`${m.n} accepted your ${tn(d.type).toLowerCase()}${n>1?' ('+n+' bookings)':''}`,`${m.n} قبل طلبك${n>1?' ('+n+' حجوزات)':''}`,made[0]);render();
@@ -1463,6 +1514,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(a==='copyics'){copyText(ics());return}
 });
 function copyText(s){if(navigator.clipboard)navigator.clipboard.writeText(s).then(()=>toast(t('copied'))).catch(()=>toast('Copy failed'));}
+function liveState(){const L=E7Live.state;if(L.ok)return L;const c={};let n=0;const since=Date.now()-7*864e5;S.holds.forEach(h=>{if(!h.created||h.created<since||!h.hs)return;(c[h.hs]=c[h.hs]||{})[h.type]=((c[h.hs]||{})[h.type]||0)+1;n++});return{ok:false,counts:c,total:n,at:null}}
 const HEX={parking:'#ffd23f',table:'#ff8a3d',hospital:'#5ee0a0',line:'#7cc4ff',gov:'#c58cff'};
 function paintMapUI(){const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
  $('#msearch').placeholder=t('searchPh');set('lbType',t('mapType'));set('lbDet',t('mapDetails'));set('mnote',t('offlineNote'));
@@ -1470,12 +1522,13 @@ function paintMapUI(){const set=(id,v)=>{const e=document.getElementById(id);if(
  set('ovHeat',t('ovHeat'));set('ovLive',S.role==='req'?t('ovLive')+' · '+t('hag'):t('ovLive')+' · '+t('jobs'));set('ovMine',t('ovMine'));set('ovPlaces',t('ovPlaces'));set('mlive',t('liveMap'));
  $('#mtypes').innerHTML=`<button class="chip ${E7Map.state.type==='all'?'on':''}" data-mtype="all">${t('all')}</button>`+Object.keys(TYPES).map(k=>`<button class="chip ${E7Map.state.type===k?'on':''}" data-mtype="${k}"><i style="background:${HEX[k]}"></i>${tn(k)}</button>`).join('')}
 render();
-E7Map.init({t,toast,role:()=>S.role,color:k=>HEX[k],letter:k=>TYPES[k].i,typeName:k=>tn(k),name:h=>AR()?h.ar:h.en,pname:p=>AR()&&p.ar?p.ar:p.en,
+E7Map.init({t,toast,live:liveState,role:()=>S.role,color:k=>HEX[k],letter:k=>TYPES[k].i,typeName:k=>tn(k),name:h=>AR()?h.ar:h.en,pname:p=>AR()&&p.ar?p.ar:p.en,
  open:()=>S.open,mine:()=>S.role==='req'?S.holds.filter(h=>h.st<4&&h.day>=TK).slice(0,12):S.jobs.filter(j=>j.st<4),
  where:o=>{const h=hsFind(o);if(!h)return null;const j=(o.id%7-3)*.0012;return[h.ll[0]+j,h.ll[1]-j]},
  requestHere:(h,tp,nm)=>{draft=freshDraft();draft.place=nm||((h.venues[0]||h.en)+', '+h.en);draft.hs=h.id;draft.type=tp;S.role='req';S.tab='req';scrollTo(0,0);render()},
  earnHere:h=>{const n=S.open.filter(o=>o.hs===h.id).length;S.tab='home';render();toast(n?(AR()?`${n} طلبات في ${h.ar}`:`${n} open requests in ${h.en}`):(AR()?'مفيش طلبات هنا دلوقتي':'No open requests here right now'))},
  focusJob:id=>{S.tab='home';render();const e=document.querySelector(`[data-act=accept][data-id="${id}"]`);if(e){e.scrollIntoView({block:'center'});e.focus()}}});
+E7Live.on(()=>{E7Map.refresh();if(S.tab==='home'&&S.role==='hag')render()});E7Live.refresh();setInterval(()=>{if(!document.hidden)E7Live.refresh()},60000);
 if(S.tab==='map'){paintMapUI();E7Map.show()}
 }
 
