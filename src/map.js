@@ -83,18 +83,21 @@ window.E7Map = (function () {
   }
 
   /* ---------- demand signs ---------- */
-  function sizeFor(n) { return n >= 150 ? 3 : n >= 100 ? 2 : 1; }
+  function liveTotal(h) { const c = A.live().counts[h.id] || {}; return Object.values(c).reduce((a, b) => a + b, 0); }
   function drawHotspots() {
     hsLayer.clearLayers(); heatLayer.clearLayers();
+    const LV = A.live(); const mx = Math.max(1, ...D.hotspots.map(h => liveTotal(h)));
     D.hotspots.forEach(h => {
-      const ty = st.type === 'all' ? top(h) : st.type; const n = st.type === 'all' ? total(h) : h.d[ty];
-      const lvl = st.type === 'all' ? sizeFor(n) : (n >= 50 ? 3 : n >= 25 ? 2 : 1);
+      const lc = LV.counts[h.id] || {}; const lt = liveTotal(h);
+      const ty = st.type !== 'all' ? st.type : (lt ? Object.entries(lc).sort((a, b) => b[1] - a[1])[0][0] : top(h));
+      const n = st.type === 'all' ? lt : (lc[ty] || 0);
+      const lvl = n === 0 ? 0 : n / mx > .66 ? 3 : n / mx > .33 ? 2 : 1;
       const c = A.color(ty);
-      const html = `<div class="hs lv${lvl}" style="--c:${c}"><b>${A.letter(ty)}</b><i>${h.d[ty]}</i></div><span class="hs-name">${esc(A.name(h))}</span>`;
+      const html = `<div class="hs lv${lvl} ${n ? '' : 'est'}" style="--c:${c}"><b>${A.letter(ty)}</b><i>${n}</i></div><span class="hs-name">${esc(A.name(h))}</span>`;
       const m = L.marker(h.ll, { icon: L.divIcon({ className: 'hs-wrap', html, iconSize: [44, 44], iconAnchor: [22, 22] }), keyboard: true, title: A.name(h) + ': ' + A.typeName(ty) });
       m.on('click', e => { L.DomEvent.stopPropagation(e); openSheet(h); });
       m.addTo(hsLayer);
-      if (st.heat) L.circle(h.ll, { radius: 300 + n * 14, stroke: false, fillColor: c, fillOpacity: .22, interactive: false }).addTo(heatLayer);
+      if (st.heat && n) L.circle(h.ll, { radius: 500 + n / mx * 2500, stroke: false, fillColor: c, fillOpacity: .22, interactive: false }).addTo(heatLayer);
     });
   }
   const PL = () => D.places || [];
@@ -127,7 +130,7 @@ window.E7Map = (function () {
     document.getElementById('msheet').innerHTML = `<button class="x" id="mclose" aria-label="Close">×</button>
       <div class="row"><div class="ic" style="background:${A.color(p.type)}">${A.letter(p.type)}</div><div class="grow"><strong style="font-size:19px">${esc(A.pname(p))}</strong>
       <div class="mut">${A.typeName(p.type)} · ${esc(A.name(h))}</div></div></div>
-      <div class="kpis"><div><b>${h.d[p.type]}</b><span>${A.t('req7area')}</span></div><div><b>~${wait}′</b><span>${A.t('estHold')}</span></div><div><b>${D.hagezeen.filter(g => km(g.ll, p.ll) < 3).length}</b><span>${A.t('hzNear')}</span></div></div>
+      <div class="kpis"><div><b>${(A.live().counts[h.id] || {})[p.type] || 0}</b><span>${A.t(A.live().ok ? 'live7type' : 'local7')}</span></div><div><b>~${wait}′</b><span>${A.t('estHold')}</span></div><div><b>${D.hagezeen.filter(g => km(g.ll, p.ll) < 3).length}</b><span>${A.t('hzNear')}</span></div></div>
       ${embed(p.en + ', Cairo', 16)}
       <div class="acts">${role === 'req' ? `<button class="btn y" data-placehere="${esc(p.id)}">${A.t('holdHere')}</button>` : `<button class="btn y" data-earnhere="${h.id}">${A.t('jobsHere')}</button>`}</div>
       ${gLinks(p.en, p.ll)}
@@ -161,21 +164,21 @@ window.E7Map = (function () {
 
   /* ---------- sheet ---------- */
   function openSheet(h) {
-    sel = h; const tt = total(h), tp = top(h), mx = Math.max(...Object.values(h.d));
+    sel = h; const LV = A.live(), lc = LV.counts[h.id] || {}, tt = liveTotal(h), tp = top(h), mx = Math.max(1, ...Object.values(lc));
     const nNear = D.hagezeen.filter(g => km(g.ll, h.ll) < 3).length;
-    const bars = Object.entries(h.d).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+    const bars = Object.keys(h.d).map(k => [k, lc[k] || 0]).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
       `<div class="bar"><span>${A.typeName(k)}</span><div><i style="width:${Math.round(v / mx * 100)}%;background:${A.color(k)}"></i></div><b>${v}</b></div>`).join('');
     const role = A.role();
     document.getElementById('msheet').innerHTML = `<button class="x" id="mclose" aria-label="Close">×</button>
       <div class="row"><div class="ic" style="background:${A.color(tp)}">${A.letter(tp)}</div><div class="grow"><strong style="font-size:19px">${esc(A.name(h))}</strong>
-      <div class="mut">${A.t('mostReq')}: <b style="color:#fff">${A.typeName(tp)}</b></div></div></div>
-      <div class="kpis"><div><b>${tt}</b><span>${A.t('req7')}</span></div><div><b>${h.wait}′</b><span>${A.t('avgHold')}</span></div><div><b>${nNear}</b><span>${A.t('hzNear')}</span></div></div>
+      <div class="mut">${A.t('typical')}: <b style="color:#fff">${A.typeName(tp)}</b></div></div></div>
+      <div class="kpis"><div><b>${tt}</b><span>${A.t(LV.ok ? 'live7' : 'local7')}</span></div><div><b>${h.wait}′</b><span>${A.t('avgHold')}</span></div><div><b>${nNear}</b><span>${A.t('hzNear')}</span></div></div>
       ${bars}
       ${(() => { const ps = near(h.ll, PL(), 3.5).slice(0, 6); return ps.length ? `<h4 class="sh4">${A.t('realPlaces')}</h4><div class="plist">${ps.map(p => `<button data-plgo="${esc(p.id)}"><i style="background:${A.color(p.type)}">${A.letter(p.type)}</i><span>${esc(A.pname(p))}</span></button>`).join('')}</div>` : `<p class="mut" style="margin:8px 0 0">${A.t('venues')}: ${h.venues.map(esc).join(' · ')}</p>`; })()}
       ${embed(h.en + ', Cairo, Egypt', 14)}
       <div class="acts">${role === 'req' ? `<button class="btn y" data-here="${h.id}">${A.t('reqHere')}</button>` : `<button class="btn y" data-earnhere="${h.id}">${A.t('jobsHere')}</button>`}
 </div>${gLinks(h.en + ', Cairo', h.ll)}
-      <p class="mut" style="font-size:12px;margin:8px 0 0">${A.t('sampleDemand')}</p>`;
+      <p class="mut" style="font-size:12px;margin:8px 0 0">${A.t(LV.ok ? 'liveNote' : 'localNote')}</p>`;
     document.getElementById('msheet').hidden = false;
     document.getElementById('mclose').onclick = closeSheet;
     map.flyTo(h.ll, Math.max(map.getZoom(), 13), { duration: .6 });
@@ -227,10 +230,11 @@ window.E7Map = (function () {
     }, () => { A.toast(A.t('noLoc')); map.flyTo(D.center, D.zoom); }, { timeout: 6000 });
   }
 
-  function refresh() { if (!map) return; drawHotspots(); drawPlaces(); drawLive(); }
+  function liveBar() { const b = document.getElementById('mlivebar'); if (!b) return; const LV = A.live(); b.innerHTML = `<i class="dot ${LV.ok ? 'on' : ''}"></i>${esc(LV.ok ? A.t('liveBar', { n: LV.total, t: LV.at ? LV.at.toTimeString().slice(0, 5) : '' }) : A.t('localBar', { n: LV.total }))}`; }
+  function refresh() { if (!map) return; drawHotspots(); drawPlaces(); drawLive(); liveBar(); }
   function show() { if (!map) return; setTimeout(() => { map.invalidateSize(); }, 30); if (A.role() === 'req') startWalk(); else stopWalk(); refresh(); }
   function hide() { stopWalk(); closeSheet(); }
-  function hotspots() { return D.hotspots.slice().sort((a, b) => total(b) - total(a)); }
+  function hotspots() { const any = D.hotspots.some(h => liveTotal(h)); return D.hotspots.slice().sort((a, b) => any ? liveTotal(b) - liveTotal(a) : total(b) - total(a)); }
   function focus(h) { openSheet(h); }
-  return { init, show, hide, refresh, hotspots, total, top, focus, state: st };
+  return { init, show, hide, refresh, hotspots, total, top, focus, liveTotal, state: st };
 })();

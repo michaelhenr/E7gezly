@@ -157,6 +157,9 @@ body.onmap main{padding-bottom:0}
 .vf{color:#5ee0a0}
 .surge{color:var(--yel)}
 .chip.pick{border-color:var(--yel);color:var(--yel)}
+#mlivebar{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:#140b09e6;color:#fff;font:700 12.5px Rubik;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px #0005}
+#mlivebar:empty{display:none}#mlivebar .dot{width:9px;height:9px;border-radius:50%;background:#9a8a84}#mlivebar .dot.on{background:#3ddc84;box-shadow:0 0 0 4px #3ddc8444}
+.hs.lv0{scale:.62}.hs.est{opacity:.55;filter:saturate(.6)}.hs.est i{background:#5a4a46}
 .pl-wrap{background:none;border:0}
 .pl{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--c);display:grid;place-items:center;font:13px/1 'Lilita One';color:#1a0f0c;box-shadow:0 2px 6px #0006;cursor:pointer}
 .pl-name{position:absolute;top:28px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffffff0;color:#1a0f0c;font:700 11px Rubik;padding:1px 6px;border-radius:6px;pointer-events:none;box-shadow:0 1px 4px #0004}
@@ -170,7 +173,7 @@ body.onmap main{padding-bottom:0}
 </style>
 <div id="mapwrap" hidden>
  <div id="mapbox" dir="ltr" data-view="default"></div>
- <div class="mtop"><label class="msearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="msearch" autocomplete="off" placeholder="Search districts and places"></label><div id="mresults" hidden></div><div id="mtypes"></div><div id="mapnote" hidden><span><span id="mnote"></span> <a id="mlive" href="https://michaelhenr.github.io/E7gezly/" target="_blank" rel="noopener" hidden>Open the live map</a></span><button id="mnoteX" aria-label="Close">×</button></div></div>
+ <div class="mtop"><label class="msearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="msearch" autocomplete="off" placeholder="Search districts and places"></label><div id="mresults" hidden></div><div id="mtypes"></div><div id="mlivebar"></div><div id="mapnote" hidden><span><span id="mnote"></span> <a id="mlive" href="https://michaelhenr.github.io/E7gezly/" target="_blank" rel="noopener" hidden>Open the live map</a></span><button id="mnoteX" aria-label="Close">×</button></div></div>
  <button class="mquick th-satellite" id="mquick" data-mview="satellite"><span>Satellite</span></button>
  <div class="mctl"><button id="mgm" aria-label="Open in Google Maps" title="Open in Google Maps"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#ea4335"/><circle cx="12" cy="10" r="2.8" fill="#fff"/></svg></button><button id="mlayers" aria-label="Layers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button><button id="mloc" aria-label="My location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="mzin" aria-label="Zoom in">+</button><button id="mzout" aria-label="Zoom out">−</button></div>
  <div id="mlayerpanel" hidden><h4 id="lbType">Map type</h4><div class="mvs"><button class="mv th-default" data-mview="default"><i></i><span class="vt">Default</span></button><button class="mv th-satellite" data-mview="satellite"><i></i><span class="vt">Satellite</span></button><button class="mv th-terrain" data-mview="terrain"><i></i><span class="vt">Terrain</span></button></div><h4 id="lbDet">Map details</h4><div class="ovs"><button class="chip on" data-mov="heat" id="ovHeat">Demand heat</button><button class="chip on" data-mov="live" id="ovLive">Live</button><button class="chip on" data-mov="places" id="ovPlaces">Places</button><button class="chip on" data-mov="mine" id="ovMine">My bookings</button></div></div>
@@ -242,6 +245,9 @@ input,select{width:100%;font:16px Rubik;background:var(--panel);color:#fff;borde
 </script>
 <script>
 /*DATA_JS*/
+</script>
+<script>
+/*LIVE_JS*/
 </script>
 <script>
 /*MAP_JS*/
