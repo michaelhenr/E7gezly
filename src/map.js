@@ -236,5 +236,6 @@ window.E7Map = (function () {
   function hide() { stopWalk(); closeSheet(); }
   function hotspots() { const any = D.hotspots.some(h => liveTotal(h)); return D.hotspots.slice().sort((a, b) => any ? liveTotal(b) - liveTotal(a) : total(b) - total(a)); }
   function focus(h) { openSheet(h); }
-  return { init, show, hide, refresh, hotspots, total, top, focus, liveTotal, state: st };
+  function dist(a, b) { const R = 6371, r = x => x * Math.PI / 180, dl = r(b[0] - a[0]), dn = r(b[1] - a[1]); const q = Math.sin(dl / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(q)); }
+  return { init, show, hide, refresh, hotspots, total, top, focus, liveTotal, dist, state: st };
 })();

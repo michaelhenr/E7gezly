@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>E7gezly</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#140b09">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="E7gezly (احجزلي) is a place-holding app: a requester asks someone to go early and hold a parking spot, restaurant table, hospital registration or shop queue, and a Hagez accepts, holds the place and hands it over. Bold red and yellow mobile app in English and Arabic with queue tickets, a month, week and agenda calendar with Google Calendar export, a Cairo map with Default, Satellite and Terrain views and demand signs per district, recurring bookings, handover PIN, wallet and ratings, switchable between requester and Hagez roles.">
 <style>/*LEAFLET_CSS*/</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -157,6 +161,13 @@ body.onmap main{padding-bottom:0}
 .vf{color:#5ee0a0}
 .surge{color:var(--yel)}
 .chip.pick{border-color:var(--yel);color:var(--yel)}
+.route{border:2px solid var(--yel);background:linear-gradient(160deg,#2a1a10,#1d1210)}
+.lbl{display:block;font-weight:700;margin:12px 0 6px;font-size:14px}
+.onway{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.owr{margin-top:10px}.btn.sm{font-size:14px!important;padding:8px 12px!important;min-height:40px!important}
+.btn.g{background:#14935a;color:#fff;box-shadow:0 5px 0 #0c6a40}
+.gc.wa{background:#1fa855;color:#fff}
+input[type=range]{padding:0;min-height:36px;accent-color:var(--yel);border:0;background:none}
 #mlivebar{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:#140b09e6;color:#fff;font:700 12.5px Rubik;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px #0005}
 #mlivebar:empty{display:none}#mlivebar .dot{width:9px;height:9px;border-radius:50%;background:#9a8a84}#mlivebar .dot.on{background:#3ddc84;box-shadow:0 0 0 4px #3ddc8444}
 .hs.lv0{scale:.62}.hs.est{opacity:.55;filter:saturate(.6)}.hs.est i{background:#5a4a46}
