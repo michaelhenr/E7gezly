@@ -23,7 +23,8 @@ The app works in English and Egyptian Arabic (right to left).
 |---|---|
 | Real places | 34 real Cairo hospitals, malls, government offices, garages and restaurants with exact coordinates from OpenStreetMap. Each opens a panel with an embedded Google Map, Google Maps, Directions and Street View links, and "Hold a place here". |
 | Google Maps | A button opens the current map view in Google Maps; every district, place and booking links to Google Maps directions |
-| Map with 3 views | Default (CARTO / OpenStreetMap), Satellite (Esri World Imagery, with place labels) and Terrain (Esri World Topo), switched like Google Maps |
+| Live counts | Every request is saved anonymously to Firestore (type, district, place name, day; nothing personal). Each district sign shows the real number of requests in the last 7 days. If Firestore can't be reached, the app counts this device's requests and says so. |
+| Map with 3 views | Default (OpenStreetMap), Satellite (Esri World Imagery, with place labels) and Terrain (Esri World Topo), switched like Google Maps |
 | Demand sign per district | 17 Cairo districts. Each sign shows the most requested place type there and its count. It pulses when demand is high. Filter by type to see where each type is busiest. Tap for a breakdown, average hold time, Hagezeen nearby, "Request here" and directions. |
 | Map layers | Demand heat, live Hagezeen (or open requests for a Hagez), my bookings, search, locate me |
 | Offline sketch map | If map imagery can't load (no internet, or the claude.ai preview), the map draws a simplified Cairo (Nile, islands, Ring Road, main axes, Mokattam) in all 3 styles, so it always works |
@@ -34,7 +35,7 @@ The app works in English and Egyptian Arabic (right to left).
 | Sharing | Share a booking on WhatsApp; directions to the place from each booking |
 | Trust | Handover PIN that the Hagez must enter, verified-ID badge, ratings and tips |
 
-Demand figures, people and requests are **sample data** until the backend exists. Data is saved in the browser only.
+Request counts on the map are **real** (Firestore project `e7gezly-d67d1`, rules in `firestore.rules`). The "usually busiest" type per district, Hagezeen and the demo bookings are sample data. Data is saved in the browser only.
 
 ## Project layout
 
