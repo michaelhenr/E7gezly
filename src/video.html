@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>احجزلي · E7gezly — الفيديو</title>
+<meta name="description" content="احجزلي: حد قريب يمسكلك مكانك لحد ما توصل. E7gezly: someone nearby holds your place until you arrive.">
+<meta property="og:title" content="احجزلي · E7gezly">
+<meta property="og:description" content="متأخر؟ احجزلي. جاي بدري؟ اكسب. · Late? E7gezly. Early? Earn.">
+<meta property="og:type" content="video.other">
+<meta property="og:video" content="https://michaelhenr.github.io/E7gezly/video-ar.mp4">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { --cream:#FDF8EF; --red:#E63B2E; --ink:#1A0F0C; --yel:#FFD23F }
+  * { box-sizing:border-box }
+  body { margin:0; font-family:Cairo, Tahoma, system-ui, sans-serif; background:repeating-linear-gradient(135deg,#E63B2E 0 40px,#E84B3F 40px 80px); color:var(--cream); min-height:100vh }
+  header { text-align:center; padding:28px 16px 8px }
+  h1 { margin:0; font-size:56px; line-height:1; color:var(--yel); text-shadow:4px 5px 0 #9E2A20 }
+  header p { margin:10px 0 0; font-weight:900; font-size:18px }
+  .tabs { display:flex; justify-content:center; gap:8px; margin:18px 0 }
+  .tabs button { font:inherit; font-weight:900; font-size:16px; border:0; border-radius:999px; padding:10px 22px; background:var(--cream); color:var(--ink); cursor:pointer }
+  .tabs button.on { background:var(--ink); color:var(--yel) }
+  main { display:flex; justify-content:center; padding:0 16px }
+  video { width:min(380px, 92vw); aspect-ratio:9/16; background:var(--ink); border:8px solid var(--ink); border-radius:28px; box-shadow:8px 10px 0 rgba(26,15,12,.35) }
+  .links { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:22px 16px 36px }
+  .links a { color:var(--ink); background:var(--yel); text-decoration:none; font-weight:900; border-radius:14px; padding:10px 18px }
+  .links a.dark { background:var(--ink); color:var(--cream) }
+</style>
+</head>
+<body>
+<header>
+  <h1>احجزلي</h1>
+  <p>متأخر؟ احجزلي. جاي بدري؟ اكسب. · Late? E7gezly. Early? Earn.</p>
+</header>
+<div class="tabs">
+  <button id="ar" class="on" onclick="pick('ar')">عربي</button>
+  <button id="en" onclick="pick('en')">English</button>
+</div>
+<main><video id="v" src="video-ar.mp4" controls playsinline preload="metadata"></video></main>
+<div class="links">
+  <a href="./">جرّب التطبيق · Try the app</a>
+  <a class="dark" id="dl" href="video-ar.mp4" download>تحميل الفيديو · Download</a>
+</div>
+<script>
+  function pick(l) {
+    const v = document.getElementById('v');
+    v.src = 'video-' + l + '.mp4'; v.load();
+    document.getElementById('dl').href = 'video-' + l + '.mp4';
+    document.getElementById('ar').classList.toggle('on', l === 'ar');
+    document.getElementById('en').classList.toggle('on', l === 'en');
+  }
+  if (location.hash === '#en') pick('en');
+</script>
+</body>
+</html>
